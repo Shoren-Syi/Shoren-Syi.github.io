@@ -73,11 +73,11 @@ const categoryTone = {
         <div class="hero-inner">
           <div class="hero-topbar">
             <span class="hero-kicker">{ui.hero.kicker}</span>
-            <div class="lattice-pills" aria-label="Four-valued evidence lattice">
-              <span class="pill pill-slate">0,0 UNKNOWN</span>
-              <span class="pill pill-green">1,0 SUPPORTED</span>
-              <span class="pill pill-red">0,1 REFUTED</span>
-              <span class="pill pill-amber">1,1 CONFLICT</span>
+            <div class="lattice-pills" aria-label="Research topics">
+              <span class="pill pill-slate">MEMORY</span>
+              <span class="pill pill-slate">EVIDENCE</span>
+              <span class="pill pill-slate">MCP</span>
+              <span class="pill pill-slate">SECURITY</span>
             </div>
           </div>
 
@@ -152,7 +152,7 @@ const categoryTone = {
 
       <div class="fig-frame">
         <div class="fig-bar">
-          <span>FIG. 1 · SYSTEM STATE, PUBLIC ARTIFACTS &amp; FALSIFICATION BOUNDARIES</span>
+          <span>FIG. 1 · RESEARCH DIRECTION, PUBLIC ARTIFACTS &amp; SHARED PRINCIPLES</span>
           <span>{ui.sections.inspectorHint}</span>
         </div>
 
@@ -161,7 +161,7 @@ const categoryTone = {
           <div class="zone-box zone-blue">
             <div class="zone-title">
               <span>{locale === 'zh' ? '01 · 总体研究方向' : '01 · Research Direction'}</span>
-              <span class="pill pill-blue">UNRELEASED</span>
+              <span class="pill pill-slate">UNRELEASED</span>
             </div>
             {frameworkNodes.map((node) => (
               <button
@@ -175,14 +175,6 @@ const categoryTone = {
                   <span class={`pill pill-${node.tone}`}>{node.status}</span>
                 </div>
                 <span class="node-sub">{node.sublabel[locale]}</span>
-                {node.id === 'evidence-lattice' && (
-                  <div class="lattice-mini" style="width: 100%;">
-                    <div class="lattice-cell"><b>(0,0) UNKNOWN</b>{locale === 'zh' ? '拒答 / 缺件' : 'Fail-closed'}</div>
-                    <div class="lattice-cell c-green"><b>(1,0) SUPPORTED</b>{locale === 'zh' ? '覆盖内成立' : 'Scoped support'}</div>
-                    <div class="lattice-cell c-red"><b>(0,1) REFUTED</b>{locale === 'zh' ? '存在反证' : 'Counterexample'}</div>
-                    <div class="lattice-cell c-amber"><b>(1,1) CONFLICT</b>{locale === 'zh' ? '并存不强选' : 'Hold conflict'}</div>
-                  </div>
-                )}
               </button>
             ))}
           </div>
