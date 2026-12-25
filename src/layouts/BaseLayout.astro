@@ -1,0 +1,175 @@
+---
+import '../styles/global.css';
+import { SITE, UI, getLocalePath, type Locale } from '../data/site';
+
+interface Props {
+  locale: Locale;
+  title?: string;
+  description?: string;
+  altPath: string;
+  currentNav?: 'home' | 'archive' | 'post';
+}
+
+const { locale, title, description, altPath, currentNav = 'home' } = Astro.props;
+const ui = UI[locale];
+const pageTitle = title ? `${title} — ${SITE.author}` : SITE.title[locale];
+const pageDesc = description ?? SITE.description[locale];
+const htmlLang = locale === 'zh' ? 'zh-CN' : 'en';
+const canonicalUrl = new URL(Astro.url.pathname, SITE.url).href;
+const altUrl = new URL(altPath, SITE.url).href;
+const zhHref = locale === 'zh' ? canonicalUrl : altUrl;
+const enHref = locale === 'en' ? canonicalUrl : altUrl;
+const homeHref = getLocalePath(locale);
+const archiveHref = getLocalePath(locale, 'posts');
+const rssHref = locale === 'zh' ? '/rss.xml' : '/en/rss.xml';
+---
+
+<!doctype html>
+<html lang={htmlLang} data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={pageDesc} />
+    <link rel="canonical" href={canonicalUrl} />
+    <link rel="alternate" hreflang="zh-CN" href={zhHref} />
+    <link rel="alternate" hreflang="en" href={enHref} />
+    <link rel="alternate" hreflang="x-default" href={zhHref} />
+    <link rel="alternate" type="application/rss+xml" title={SITE.title[locale]} href={rssHref} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta property="og:type" content={currentNav === 'post' ? 'article' : 'website'} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={pageDesc} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:site_name" content={SITE.author} />
+    <meta property="og:image" content={new URL(SITE.avatar, SITE.url).href} />
+    <meta name="twitter:card" content="summary" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Noto+Serif+SC:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <script is:inline>
+      (() => {
+        try {
+          const saved = localStorage.getItem('shoren-theme');
+          if (saved === 'dark' || saved === 'light') {
+            document.documentElement.setAttribute('data-theme', saved);
+          } else if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
+            document.documentElement.setAttribute('data-theme', 'dark');
+          }
+        } catch {}
+      })();
+    </script>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container header-inner">
+        <a class="brand" href={homeHref}>
+          <span>{SITE.author}</span>
+          <span class="brand-handle">@{SITE.handle}</span>
+        </a>
+        <div class="header-right">
+          <nav class="site-nav" aria-label="Primary navigation">
+            <a href={`${homeHref}#research`} class="hide-mobile">{ui.nav.research}</a>
+            <a href={`${homeHref}#projects`}>{ui.nav.projects}</a>
+            <a href={archiveHref} class={currentNav === 'archive' || currentNav === 'post' ? 'active' : ''}>
+              {ui.nav.writing}
+            </a>
+            <a href={`${homeHref}#contact`} class="hide-mobile">{ui.nav.contact}</a>
+          </nav>
+          <div class="header-controls">
+            <a
+              class="lang-switch"
+              href={altPath}
+              hreflang={locale === 'zh' ? 'en' : 'zh-CN'}
+              aria-label={locale === 'zh' ? 'Switch to English' : '切换至中文'}
+            >
+              {ui.nav.switchLang}
+            </a>
+            <button
+              id="theme-toggle"
+              class="icon-btn"
+              type="button"
+              aria-label={ui.nav.toggleTheme}
+              title={ui.nav.toggleTheme}
+            >
+              <svg class="icon-moon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+              </svg>
+              <svg class="icon-sun" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="4" />
+                <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <div>© {new Date().getUTCFullYear()} {SITE.author} · {ui.labels.footerNote}</div>
+        <div class="footer-links">
+          <a href={`mailto:${SITE.email}`}>{SITE.email}</a>
+          <a href={SITE.githubUrl} target="_blank" rel="noopener noreferrer">GitHub</a>
+          <a href={rssHref}>RSS</a>
+          <a href={altPath}>{locale === 'zh' ? 'English' : '简体中文'}</a>
+        </div>
+      </div>
+    </footer>
+
+    <div id="copy-toast" class="toast" role="status" aria-live="polite"></div>
+
+    <script is:inline>
+      (() => {
+        const themeBtn = document.getElementById('theme-toggle');
+        themeBtn?.addEventListener('click', () => {
+          const cur = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+          const next = cur === 'dark' ? 'light' : 'dark';
+          document.documentElement.setAttribute('data-theme', next);
+          try {
+            localStorage.setItem('shoren-theme', next);
+          } catch {}
+        });
+
+        const toast = document.getElementById('copy-toast');
+        let timer = null;
+        function showToast(msg) {
+          if (!toast) return;
+          toast.textContent = msg;
+          toast.classList.add('show');
+          clearTimeout(timer);
+          timer = setTimeout(() => toast.classList.remove('show'), 1900);
+        }
+
+        document.querySelectorAll('[data-copy]').forEach((el) => {
+          el.addEventListener('click', async () => {
+            const val = el.getAttribute('data-copy');
+            const label = el.getAttribute('data-copied-label') || 'Copied';
+            if (!val) return;
+            try {
+              await navigator.clipboard.writeText(val);
+              showToast(`${label}: ${val}`);
+            } catch {
+              const ta = document.createElement('textarea');
+              ta.value = val;
+              ta.style.position = 'fixed';
+              ta.style.opacity = '0';
+              document.body.appendChild(ta);
+              ta.select();
+              document.execCommand('copy');
+              ta.remove();
+              showToast(`${label}: ${val}`);
+            }
+          });
+        });
+      })();
+    </script>
+  </body>
+</html>

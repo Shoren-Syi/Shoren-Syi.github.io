@@ -1,0 +1,113 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { UI, formatDate, getLocalePath, type Locale } from '../data/site';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const ui = UI[locale];
+const altPath = locale === 'zh' ? '/en/posts/' : '/posts/';
+
+const posts = (
+  await getCollection('posts', ({ data }) => data.lang === locale && !data.draft)
+).sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
+
+const categories = ['all', 'memory', 'mcp', 'security', 'notes'] as const;
+const activeCategories = categories.filter(
+  (cat) => cat === 'all' || posts.some((p) => p.data.category === cat)
+);
+---
+
+<BaseLayout
+  locale={locale}
+  title={ui.sections.writingTitle}
+  description={ui.sections.writingIntro}
+  altPath={altPath}
+  currentNav="archive"
+>
+  <section class="page-head">
+    <div class="container">
+      <div class="section-meta">
+        <span class="section-num">ARCHIVE</span>
+        <span class="section-en">{ui.sections.writingEnLabel}</span>
+      </div>
+      <h1 class="page-title">{ui.sections.writingTitle}</h1>
+      <p class="page-desc">{ui.sections.writingIntro}</p>
+
+      <div class="filter-bar" role="group" aria-label="Filter by topic">
+        {activeCategories.map((cat) => (
+          <button
+            type="button"
+            class={`filter-btn ${cat === 'all' ? 'active' : ''}`}
+            data-filter={cat}
+            aria-pressed={cat === 'all' ? 'true' : 'false'}
+          >
+            {cat === 'all' ? ui.labels.allTopics : ui.labels.categories[cat]}
+          </button>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top: 24px; border-bottom: none;">
+    <div class="container">
+      <div class="post-list" id="archive-list">
+        {posts.map((post) => {
+          const postHref = getLocalePath(locale, `posts/${post.data.routeSlug}`);
+          return (
+            <article class="post-row" data-category={post.data.category}>
+              <div class="post-date-col">
+                <time class="post-date" datetime={post.data.date.toISOString()}>
+                  {formatDate(post.data.date, locale)}
+                </time>
+                <span class="post-cat">{ui.labels.categories[post.data.category]}</span>
+              </div>
+              <div class="post-content">
+                <h3>
+                  <a href={postHref}>{post.data.title}</a>
+                </h3>
+                <p class="post-abstract">{post.data.abstract}</p>
+                <div class="post-meta-line">
+                  <span>{post.data.readingMinutes} {ui.labels.minRead}</span>
+                  <span>{post.data.tags.join(' · ')}</span>
+                  <a class="read-more" href={postHref}>{ui.labels.readNote} →</a>
+                </div>
+              </div>
+            </article>
+          );
+        })}
+      </div>
+      <p id="archive-empty" style="display: none; color: var(--ink-muted); padding: 28px 0;">
+        {ui.labels.noPosts}
+      </p>
+    </div>
+  </section>
+
+  <script is:inline>
+    (() => {
+      const buttons = document.querySelectorAll('.filter-btn');
+      const rows = document.querySelectorAll('#archive-list .post-row');
+      const empty = document.getElementById('archive-empty');
+      buttons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const target = btn.getAttribute('data-filter') || 'all';
+          buttons.forEach((b) => {
+            const isActive = b === btn;
+            b.classList.toggle('active', isActive);
+            b.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+          });
+          let visible = 0;
+          rows.forEach((row) => {
+            const match = target === 'all' || row.getAttribute('data-category') === target;
+            row.style.display = match ? '' : 'none';
+            if (match) visible += 1;
+          });
+          if (empty) empty.style.display = visible === 0 ? 'block' : 'none';
+        });
+      });
+    })();
+  </script>
+</BaseLayout>

@@ -1,0 +1,136 @@
+---
+import { render, type CollectionEntry } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { PROJECTS, SITE, UI, formatDate, getLocalePath, type Locale } from '../data/site';
+
+interface Props {
+  locale: Locale;
+  post: CollectionEntry<'posts'>;
+  prevPost?: CollectionEntry<'posts'>;
+  nextPost?: CollectionEntry<'posts'>;
+}
+
+const { locale, post, prevPost, nextPost } = Astro.props;
+const ui = UI[locale];
+const { Content, headings } = await render(post);
+const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
+const altPath = getLocalePath(locale === 'zh' ? 'en' : 'zh', `posts/${post.data.routeSlug}`);
+const archiveHref = getLocalePath(locale, 'posts');
+const canonicalUrl = new URL(getLocalePath(locale, `posts/${post.data.routeSlug}`), SITE.url).href;
+const related = PROJECTS.filter((p) => post.data.relatedProjects.includes(p.id));
+const citationText = `${SITE.author} (${post.data.date.getUTCFullYear()}). "${post.data.title}." ${canonicalUrl}`;
+---
+
+<BaseLayout
+  locale={locale}
+  title={post.data.title}
+  description={post.data.abstract}
+  altPath={altPath}
+  currentNav="post"
+>
+  <article class="article-wrap">
+    <div class="container">
+      <a class="article-back" href={archiveHref}>← {ui.labels.backToArchive}</a>
+
+      <header class="article-header">
+        <div class="article-meta">
+          <span class="cat">{ui.labels.categories[post.data.category]}</span>
+          <span>·</span>
+          <time datetime={post.data.date.toISOString()}>
+            {ui.labels.published} {formatDate(post.data.date, locale)}
+          </time>
+          {post.data.updated && (
+            <>
+              <span>·</span>
+              <span>{ui.labels.updated} {formatDate(post.data.updated, locale)}</span>
+            </>
+          )}
+          <span>·</span>
+          <span>{post.data.readingMinutes} {ui.labels.minRead}</span>
+        </div>
+
+        <h1 class="article-title">{post.data.title}</h1>
+
+        <div class="article-abstract">
+          <p class="article-abstract-label">{ui.labels.abstract}</p>
+          <p>{post.data.abstract}</p>
+        </div>
+      </header>
+
+      <div class="article-body-layout">
+        <div class="prose">
+          <Content />
+        </div>
+
+        {tocHeadings.length > 0 && (
+          <aside class="article-toc" aria-label={ui.labels.contents}>
+            <p class="article-toc-title">{ui.labels.contents}</p>
+            <ul>
+              {tocHeadings.map((h) => (
+                <li class={`depth-${h.depth}`}>
+                  <a href={`#${h.slug}`}>{h.text}</a>
+                </li>
+              ))}
+            </ul>
+            {related.length > 0 && (
+              <div style="margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--rule);">
+                <p class="article-toc-title">{ui.labels.related}</p>
+                <ul>
+                  {related.map((proj) => (
+                    <li>
+                      <a href={proj.links[0].href} target="_blank" rel="noopener noreferrer">
+                        {proj.name} ↗
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </aside>
+        )}
+      </div>
+
+      <footer class="article-footer">
+        <div class="citation-box">
+          <p class="citation-label">{ui.labels.citationLabel}</p>
+          <p>{citationText}</p>
+        </div>
+
+        <div class="discuss-box">
+          <h3>{ui.labels.discussTitle}</h3>
+          <p>{ui.labels.discussText}</p>
+          <div class="contact-actions">
+            <a class="inline-action" href={`mailto:${SITE.email}?subject=${encodeURIComponent(post.data.title)}`}>
+              {SITE.email} ↗
+            </a>
+            <button
+              type="button"
+              class="inline-action"
+              data-copy={SITE.email}
+              data-copied-label={ui.hero.copied}
+            >
+              {ui.labels.copyAddress}
+            </button>
+          </div>
+        </div>
+
+        {(prevPost || nextPost) && (
+          <nav class="post-nav" aria-label="Post pagination">
+            {prevPost ? (
+              <a class="prev" href={getLocalePath(locale, `posts/${prevPost.data.routeSlug}`)}>
+                <span class="dir">← {ui.labels.previous}</span>
+                <span class="title">{prevPost.data.title}</span>
+              </a>
+            ) : <span />}
+            {nextPost && (
+              <a class="next" href={getLocalePath(locale, `posts/${nextPost.data.routeSlug}`)}>
+                <span class="dir">{ui.labels.next} →</span>
+                <span class="title">{nextPost.data.title}</span>
+              </a>
+            )}
+          </nav>
+        )}
+      </footer>
+    </div>
+  </article>
+</BaseLayout>

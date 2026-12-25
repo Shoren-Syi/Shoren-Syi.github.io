@@ -1,0 +1,29 @@
+---
+import { getCollection, type CollectionEntry } from 'astro:content';
+import PostView from '../../components/PostView.astro';
+
+export async function getStaticPaths() {
+  const posts = (
+    await getCollection('posts', ({ data }) => data.lang === 'zh' && !data.draft)
+  ).sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
+
+  return posts.map((post, idx) => ({
+    params: { slug: post.data.routeSlug },
+    props: {
+      post,
+      prevPost: idx < posts.length - 1 ? posts[idx + 1] : undefined,
+      nextPost: idx > 0 ? posts[idx - 1] : undefined,
+    },
+  }));
+}
+
+interface Props {
+  post: CollectionEntry<'posts'>;
+  prevPost?: CollectionEntry<'posts'>;
+  nextPost?: CollectionEntry<'posts'>;
+}
+
+const { post, prevPost, nextPost } = Astro.props;
+---
+
+<PostView locale="zh" post={post} prevPost={prevPost} nextPost={nextPost} />

@@ -1,0 +1,259 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import {
+  PROJECTS,
+  RESEARCH_DIRECTIONS,
+  SITE,
+  UI,
+  formatDate,
+  getLocalePath,
+  type Locale,
+} from '../data/site';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const ui = UI[locale];
+const altPath = locale === 'zh' ? '/en/' : '/';
+const rssHref = locale === 'zh' ? '/rss.xml' : '/en/rss.xml';
+const archiveHref = getLocalePath(locale, 'posts');
+
+const posts = (
+  await getCollection('posts', ({ data }) => data.lang === locale && !data.draft)
+).sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
+
+function formatInline(text: string): string {
+  const escaped = text
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+  return escaped.replace(/`([^`]+)`/g, '<code class="inline-code">$1</code>');
+}
+---
+
+<BaseLayout locale={locale} altPath={altPath} currentNav="home">
+  <section class="hero">
+    <div class="container hero-grid">
+      <div>
+        <p class="kicker">{ui.hero.kicker}</p>
+        <h1 class="hero-title">{SITE.author}</h1>
+        <p class="hero-subtitle">
+          <span>@{SITE.handle}</span>
+          <span class="sep">·</span>
+          <span>{SITE.location[locale]} ({SITE.timezone})</span>
+          <span class="sep">·</span>
+          <span>{SITE.email}</span>
+        </p>
+        <p class="hero-bio">{ui.hero.bio}</p>
+        <p class="hero-note">{ui.hero.primaryNote}</p>
+        <div class="hero-actions">
+          <a class="btn-link primary" href={`mailto:${SITE.email}`}>{ui.labels.sendEmail}</a>
+          <button
+            class="btn-link"
+            type="button"
+            data-copy={SITE.email}
+            data-copied-label={ui.hero.copied}
+          >
+            {ui.hero.copyEmail}
+          </button>
+          <a class="quiet-link" href={SITE.githubUrl} target="_blank" rel="noopener noreferrer">
+            {ui.hero.github} ↗
+          </a>
+          <a class="quiet-link" href={rssHref}>{ui.hero.rss}</a>
+        </div>
+      </div>
+      <div class="avatar-frame">
+        <img src={SITE.avatar} alt={SITE.author} width="128" height="128" loading="eager" decoding="async" />
+      </div>
+    </div>
+  </section>
+
+  <section id="research" class="section">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <div class="section-meta">
+            <span class="section-num">{ui.sections.researchIndex}</span>
+            <span class="section-en">{ui.sections.researchEnLabel}</span>
+          </div>
+          <h2 class="section-title">{ui.sections.researchTitle}</h2>
+          <p class="section-intro">{ui.sections.researchIntro}</p>
+        </div>
+      </div>
+
+      <div class="research-list">
+        {RESEARCH_DIRECTIONS.map((item) => (
+          <article class="research-item">
+            <div class="research-numeral">{item.numeral}</div>
+            <div class="research-body">
+              <h3>{item.title[locale]}</h3>
+              <p class="research-sub">{item.subtitle[locale]}</p>
+              <p class="research-summary">{item.summary[locale]}</p>
+              <div class="keyword-row">
+                {item.keywords.map((kw, idx) => (
+                  <>
+                    <span>{kw}</span>
+                    {idx < item.keywords.length - 1 && <span class="kw-dot">·</span>}
+                  </>
+                ))}
+              </div>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section id="projects" class="section">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <div class="section-meta">
+            <span class="section-num">{ui.sections.projectsIndex}</span>
+            <span class="section-en">{ui.sections.projectsEnLabel}</span>
+          </div>
+          <h2 class="section-title">{ui.sections.projectsTitle}</h2>
+          <p class="section-intro">{ui.sections.projectsIntro}</p>
+        </div>
+      </div>
+
+      <div class="project-list">
+        {PROJECTS.map((project) => (
+          <article class="project-item" id={`project-${project.id}`}>
+            <div class="project-aside">
+              <span class="project-year">{project.year}</span>
+              <span class={`project-license ${project.licenseTone === 'open' ? 'open' : ''}`}>
+                {project.license}
+              </span>
+              <span class="project-status">{project.status[locale]}</span>
+            </div>
+            <div class="project-main">
+              <h3>{project.displayTitle[locale]}</h3>
+              <p class="project-stack">{project.stack}</p>
+              <p class="project-summary" set:html={formatInline(project.summary[locale])} />
+              <ul class="project-metrics">
+                {project.metrics[locale].map((m) => (
+                  <li>{m}</li>
+                ))}
+              </ul>
+              <div class="project-links">
+                {project.links.map((link) => (
+                  <a
+                    href={link.href}
+                    target={link.external ? '_blank' : undefined}
+                    rel={link.external ? 'noopener noreferrer' : undefined}
+                  >
+                    {link.label[locale]}{link.external ? ' ↗' : ''}
+                  </a>
+                ))}
+              </div>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section id="writing" class="section">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <div class="section-meta">
+            <span class="section-num">{ui.sections.writingIndex}</span>
+            <span class="section-en">{ui.sections.writingEnLabel}</span>
+          </div>
+          <h2 class="section-title">{ui.sections.writingTitle}</h2>
+          <p class="section-intro">{ui.sections.writingIntro}</p>
+        </div>
+        <a class="quiet-link" href={archiveHref}>{ui.sections.viewAll} →</a>
+      </div>
+
+      <div class="post-list">
+        {posts.slice(0, 6).map((post) => {
+          const postHref = getLocalePath(locale, `posts/${post.data.routeSlug}`);
+          return (
+            <article class="post-row">
+              <div class="post-date-col">
+                <time class="post-date" datetime={post.data.date.toISOString()}>
+                  {formatDate(post.data.date, locale)}
+                </time>
+                <span class="post-cat">{ui.labels.categories[post.data.category]}</span>
+              </div>
+              <div class="post-content">
+                <h3>
+                  <a href={postHref}>{post.data.title}</a>
+                </h3>
+                <p class="post-abstract">{post.data.abstract}</p>
+                <div class="post-meta-line">
+                  <span>{post.data.readingMinutes} {ui.labels.minRead}</span>
+                  <a class="read-more" href={postHref}>{ui.labels.readNote} →</a>
+                </div>
+              </div>
+            </article>
+          );
+        })}
+      </div>
+    </div>
+  </section>
+
+  <section id="contact" class="section">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <div class="section-meta">
+            <span class="section-num">{ui.sections.contactIndex}</span>
+            <span class="section-en">{ui.sections.contactEnLabel}</span>
+          </div>
+          <h2 class="section-title">{ui.sections.contactTitle}</h2>
+          <p class="section-intro">{ui.sections.contactIntro}</p>
+        </div>
+      </div>
+
+      <div class="contact-grid">
+        <div class="contact-cell">
+          <p class="contact-label">{ui.labels.emailLabel}</p>
+          <p class="contact-value">
+            <a href={`mailto:${SITE.email}`}>{SITE.email}</a>
+          </p>
+          <div class="contact-actions">
+            <button
+              type="button"
+              class="inline-action"
+              data-copy={SITE.email}
+              data-copied-label={ui.hero.copied}
+            >
+              {ui.labels.copyAddress}
+            </button>
+            <a class="inline-action" href={`mailto:${SITE.email}`}>{ui.labels.sendEmail} ↗</a>
+          </div>
+        </div>
+        <div class="contact-cell">
+          <p class="contact-label">{ui.labels.githubLabel}</p>
+          <p class="contact-value">
+            <a href={SITE.githubUrl} target="_blank" rel="noopener noreferrer">
+              github.com/{SITE.handle}
+            </a>
+          </p>
+          <div class="contact-actions">
+            <a class="inline-action" href={SITE.githubUrl} target="_blank" rel="noopener noreferrer">
+              {ui.hero.github} ↗
+            </a>
+            <a class="inline-action" href={rssHref}>{ui.hero.rss}</a>
+          </div>
+        </div>
+        <div class="contact-cell">
+          <p class="contact-label">{ui.labels.locationLabel}</p>
+          <p class="contact-value">{SITE.location[locale]}</p>
+          <div class="contact-actions">
+            <span style="font-family: var(--font-mono); font-size: 0.76rem; color: var(--ink-muted);">
+              {SITE.timezone}
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
