@@ -15,10 +15,16 @@ const posts = (
   await getCollection('posts', ({ data }) => data.lang === locale && !data.draft)
 ).sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
 
-const categories = ['all', 'memory', 'mcp', 'security', 'notes'] as const;
+const categories = ['all', 'notes', 'memory', 'mcp', 'security'] as const;
 const activeCategories = categories.filter(
   (cat) => cat === 'all' || posts.some((p) => p.data.category === cat)
 );
+const categoryTone = {
+  notes: 'blue',
+  memory: 'green',
+  mcp: 'amber',
+  security: 'slate',
+} as const;
 ---
 
 <BaseLayout
@@ -30,10 +36,11 @@ const activeCategories = categories.filter(
 >
   <section class="page-head">
     <div class="container">
+      <p class="section-tag">{ui.sections.writingTag}</p>
       <h1 class="page-title">{ui.sections.writingTitle}</h1>
       <p class="page-desc">{ui.sections.writingIntro}</p>
 
-      <div class="filter-bar" role="group" aria-label="Filter by topic">
+      <div class="filter-row" role="group" aria-label="Filter by topic">
         {activeCategories.map((cat) => (
           <button
             type="button"
@@ -50,22 +57,24 @@ const activeCategories = categories.filter(
 
   <section class="section" style="padding-top: 8px;">
     <div class="container">
-      <div class="post-panel" id="archive-list">
+      <div class="notes-panel" id="archive-list">
         {posts.map((post) => {
           const postHref = getLocalePath(locale, `posts/${post.data.routeSlug}`);
           return (
-            <a class="post-row" href={postHref} data-category={post.data.category}>
-              <time class="post-date" datetime={post.data.date.toISOString()}>
+            <a class="note-row" href={postHref} data-category={post.data.category}>
+              <time class="note-date" datetime={post.data.date.toISOString()}>
                 {formatDate(post.data.date, locale)}
               </time>
-              <div class="post-main">
-                <div class="post-title-line">
+              <div class="note-main">
+                <div class="note-title-line">
                   <h3>{post.data.title}</h3>
-                  <span class="post-tag">{ui.labels.categories[post.data.category]}</span>
+                  <span class={`pill pill-${categoryTone[post.data.category]}`}>
+                    {ui.labels.categories[post.data.category]}
+                  </span>
                 </div>
-                <p class="post-excerpt">{post.data.abstract}</p>
+                <p class="note-abstract">{post.data.abstract}</p>
               </div>
-              <span class="post-arrow" aria-hidden="true">→</span>
+              <span class="note-meta">{post.data.readingMinutes} min →</span>
             </a>
           );
         })}
@@ -79,7 +88,7 @@ const activeCategories = categories.filter(
   <script is:inline>
     (() => {
       const buttons = document.querySelectorAll('.filter-btn');
-      const rows = document.querySelectorAll('#archive-list .post-row');
+      const rows = document.querySelectorAll('#archive-list .note-row');
       const empty = document.getElementById('archive-empty');
       buttons.forEach((btn) => {
         btn.addEventListener('click', () => {

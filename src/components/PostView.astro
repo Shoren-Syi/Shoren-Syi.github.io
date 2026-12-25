@@ -17,6 +17,12 @@ const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
 const altPath = getLocalePath(locale === 'zh' ? 'en' : 'zh', `posts/${post.data.routeSlug}`);
 const archiveHref = getLocalePath(locale, 'posts');
 const related = PROJECTS.filter((p) => post.data.relatedProjects.includes(p.id));
+const categoryTone = {
+  notes: 'blue',
+  memory: 'green',
+  mcp: 'amber',
+  security: 'slate',
+} as const;
 ---
 
 <BaseLayout
@@ -32,7 +38,9 @@ const related = PROJECTS.filter((p) => post.data.relatedProjects.includes(p.id))
 
       <header class="article-header">
         <div class="article-meta">
-          <span class="post-tag">{ui.labels.categories[post.data.category]}</span>
+          <span class={`pill pill-${categoryTone[post.data.category]}`}>
+            {ui.labels.categories[post.data.category]}
+          </span>
           <time datetime={post.data.date.toISOString()}>
             {formatDate(post.data.date, locale)}
           </time>
@@ -61,13 +69,13 @@ const related = PROJECTS.filter((p) => post.data.relatedProjects.includes(p.id))
               ))}
             </ul>
             {related.length > 0 && (
-              <div style="margin-top: 24px;">
+              <div style="margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--border);">
                 <p class="article-toc-title">{ui.labels.related}</p>
                 <ul>
                   {related.map((proj) => (
                     <li>
                       <a href={proj.links[0].href} target="_blank" rel="noopener noreferrer">
-                        {proj.displayTitle[locale]} ↗
+                        {proj.name} ↗
                       </a>
                     </li>
                   ))}

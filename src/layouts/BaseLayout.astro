@@ -47,7 +47,7 @@ const rssHref = locale === 'zh' ? '/rss.xml' : '/en/rss.xml';
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;600&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600&display=swap"
       rel="stylesheet"
     />
     <script is:inline>
@@ -56,8 +56,6 @@ const rssHref = locale === 'zh' ? '/rss.xml' : '/en/rss.xml';
           const saved = localStorage.getItem('shoren-theme');
           if (saved === 'dark' || saved === 'light') {
             document.documentElement.setAttribute('data-theme', saved);
-          } else if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
-            document.documentElement.setAttribute('data-theme', 'dark');
           }
         } catch {}
       })();
@@ -75,17 +73,20 @@ const rssHref = locale === 'zh' ? '/rss.xml' : '/en/rss.xml';
             height="26"
             onerror={`this.onerror=null;this.src='${SITE.avatarFallback}'`}
           />
-          <span>{SITE.author}</span>
+          <span class="brand-name">{SITE.author}</span>
+          <span class="brand-tag">RESEARCH &amp; SYSTEMS</span>
         </a>
+
         <div class="header-right">
           <nav class="site-nav" aria-label="Primary navigation">
+            <a href={`${homeHref}#architecture`} class="hide-mobile">{ui.nav.architecture}</a>
             <a href={`${homeHref}#projects`}>{ui.nav.projects}</a>
-            <a href={`${homeHref}#research`} class="hide-mobile">{ui.nav.research}</a>
             <a href={archiveHref} class={currentNav === 'archive' || currentNav === 'post' ? 'active' : ''}>
               {ui.nav.writing}
             </a>
             <a href={`${homeHref}#contact`} class="hide-mobile">{ui.nav.contact}</a>
           </nav>
+
           <div class="header-controls">
             <a
               class="lang-switch"

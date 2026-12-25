@@ -2,8 +2,10 @@
 import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import {
+  DIAGRAM_NODES,
+  PRINCIPLE_ROWS,
   PROJECTS,
-  RESEARCH_DIRECTIONS,
+  PUBLIC_METRICS,
   SITE,
   UI,
   formatDate,
@@ -20,13 +22,30 @@ interface Props {
 const { locale } = Astro.props;
 const ui = UI[locale];
 const altPath = locale === 'zh' ? '/en/' : '/';
-const rssHref = locale === 'zh' ? '/rss.xml' : '/en/rss.xml';
 const archiveHref = getLocalePath(locale, 'posts');
 const extraRepos = getAdditionalPublicRepos();
 
 const posts = (
   await getCollection('posts', ({ data }) => data.lang === locale && !data.draft)
 ).sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
+
+const frameworkNodes = DIAGRAM_NODES.filter((n) => n.zone === 'framework');
+const artifactNodes = DIAGRAM_NODES.filter((n) => n.zone === 'artifacts');
+const gateNodes = DIAGRAM_NODES.filter((n) => n.zone === 'gates');
+const defaultNode = DIAGRAM_NODES[0];
+
+const serializedNodes = JSON.stringify(
+  DIAGRAM_NODES.map((n) => ({
+    id: n.id,
+    label: n.label,
+    status: n.status,
+    tone: n.tone,
+    detail: n.detail[locale],
+    note: n.note[locale],
+    href: n.href || '',
+    linkLabel: n.linkLabel ? n.linkLabel[locale] : '',
+  }))
+);
 
 function formatInline(text: string): string {
   const escaped = text
@@ -35,66 +54,353 @@ function formatInline(text: string): string {
     .replace(/>/g, '&gt;');
   return escaped.replace(/`([^`]+)`/g, '<code class="inline-code">$1</code>');
 }
+
+const maxMcp = Math.max(...PUBLIC_METRICS.mcpGroups.map((g) => g.count));
+const matrixFilterKeys = ['all', 'thinking', 'memory', 'mcp', 'security'] as const;
+const categoryTone = {
+  notes: 'blue',
+  memory: 'green',
+  mcp: 'amber',
+  security: 'slate',
+} as const;
 ---
 
 <BaseLayout locale={locale} altPath={altPath} currentNav="home">
+  <!-- Hero Frame -->
   <section class="hero">
     <div class="container">
-      <div class="hero-top">
-        <img
-          class="hero-avatar"
-          src={SITE.avatar}
-          alt={SITE.author}
-          width="56"
-          height="56"
-          loading="eager"
-          onerror={`this.onerror=null;this.src='${SITE.avatarFallback}'`}
-        />
-        <div class="hero-identity">
-          <span class="hero-greeting">{locale === 'zh' ? `你好，我是 ${SITE.author}` : `Hi, I'm ${SITE.author}`}</span>
-          <span class="hero-meta-pill">
-            <span class="status-dot" aria-hidden="true"></span>
-            <span>@{SITE.handle}</span>
-            <span>·</span>
-            <span>{SITE.location[locale]} ({SITE.timezone})</span>
-          </span>
+      <div class="hero-frame">
+        <div class="hero-inner">
+          <div class="hero-topbar">
+            <span class="hero-kicker">{ui.hero.kicker}</span>
+            <div class="lattice-pills" aria-label="Four-valued evidence lattice">
+              <span class="pill pill-slate">0,0 UNKNOWN</span>
+              <span class="pill pill-green">1,0 SUPPORTED</span>
+              <span class="pill pill-red">0,1 REFUTED</span>
+              <span class="pill pill-amber">1,1 CONFLICT</span>
+            </div>
+          </div>
+
+          <div class="hero-main">
+            <div>
+              <h1 class="hero-title">{ui.hero.headline}</h1>
+              <p class="hero-lead">{ui.hero.lead}</p>
+              <div class="hero-actions">
+                <a class="btn btn-primary" href={`mailto:${SITE.email}`}>{ui.hero.sendEmail}</a>
+                <button
+                  class="btn"
+                  type="button"
+                  data-copy={SITE.email}
+                  data-copied-label={ui.hero.copied}
+                >
+                  {ui.hero.copyEmail}
+                </button>
+                <a class="btn" href="#architecture">{ui.hero.viewArch} ↓</a>
+                <a class="btn btn-subtle" href={SITE.githubUrl} target="_blank" rel="noopener noreferrer">
+                  {ui.hero.github} ↗
+                </a>
+              </div>
+            </div>
+            <div class="hero-avatar-box">
+              <img
+                src={SITE.avatar}
+                alt={SITE.author}
+                width="84"
+                height="84"
+                loading="eager"
+                onerror={`this.onerror=null;this.src='${SITE.avatarFallback}'`}
+              />
+            </div>
+          </div>
+        </div>
+
+        <div class="kpi-strip">
+          {ui.hero.kpis.map((kpi) => (
+            <div class="kpi-cell">
+              <p class="kpi-label">{kpi.label}</p>
+              <p class="kpi-value">{kpi.value}</p>
+              <p class="kpi-sub">{kpi.sub}</p>
+            </div>
+          ))}
         </div>
       </div>
 
-      <h1 class="hero-headline">{ui.hero.headline}</h1>
-      <p class="hero-bio">{ui.hero.bio}</p>
-
-      <div class="hero-actions">
-        <a class="btn btn-primary" href={`mailto:${SITE.email}`}>
-          {ui.hero.emailCta}
-        </a>
-        <button
-          class="btn"
-          type="button"
-          data-copy={SITE.email}
-          data-copied-label={ui.hero.copied}
-        >
-          {ui.hero.copyEmail}
-        </button>
-        <a class="btn btn-ghost" href={SITE.githubUrl} target="_blank" rel="noopener noreferrer">
-          {ui.hero.github} ↗
-        </a>
-        <a class="btn btn-ghost" href={rssHref}>
-          {ui.hero.rss}
-        </a>
+      <!-- Signature Blue Left-Accent Callout -->
+      <div class="callout">
+        <p class="callout-title">{ui.thesis.title}</p>
+        <ul class="callout-list">
+          {ui.thesis.items.map((item) => (
+            <li>
+              <strong>{item.label}{locale === 'zh' ? '：' : ': '}</strong>{item.text}
+            </li>
+          ))}
+        </ul>
       </div>
     </div>
   </section>
 
+  <!-- FIG. 1 Interactive System Map -->
+  <section id="architecture" class="section">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <p class="section-tag">{ui.sections.archTag}</p>
+          <h2 class="section-title">{ui.sections.archTitle}</h2>
+          <p class="section-intro">{ui.sections.archIntro}</p>
+        </div>
+      </div>
+
+      <div class="fig-frame">
+        <div class="fig-bar">
+          <span>FIG. 1 · SYSTEM STATE, PUBLIC ARTIFACTS &amp; FALSIFICATION BOUNDARIES</span>
+          <span>{ui.sections.inspectorHint}</span>
+        </div>
+
+        <div class="fig-zones">
+          <!-- Zone 01: Framework -->
+          <div class="zone-box zone-blue">
+            <div class="zone-title">
+              <span>{locale === 'zh' ? '01 · 总体研究方向' : '01 · Research Direction'}</span>
+              <span class="pill pill-blue">UNRELEASED</span>
+            </div>
+            {frameworkNodes.map((node) => (
+              <button
+                type="button"
+                class={`arch-node tone-${node.tone}`}
+                data-node-id={node.id}
+                aria-pressed={node.id === defaultNode.id ? 'true' : 'false'}
+              >
+                <div class="node-top">
+                  <span class="node-label">{node.label}</span>
+                  <span class={`pill pill-${node.tone}`}>{node.status}</span>
+                </div>
+                <span class="node-sub">{node.sublabel[locale]}</span>
+                {node.id === 'evidence-lattice' && (
+                  <div class="lattice-mini" style="width: 100%;">
+                    <div class="lattice-cell"><b>(0,0) UNKNOWN</b>{locale === 'zh' ? '拒答 / 缺件' : 'Fail-closed'}</div>
+                    <div class="lattice-cell c-green"><b>(1,0) SUPPORTED</b>{locale === 'zh' ? '覆盖内成立' : 'Scoped support'}</div>
+                    <div class="lattice-cell c-red"><b>(0,1) REFUTED</b>{locale === 'zh' ? '存在反证' : 'Counterexample'}</div>
+                    <div class="lattice-cell c-amber"><b>(1,1) CONFLICT</b>{locale === 'zh' ? '并存不强选' : 'Hold conflict'}</div>
+                  </div>
+                )}
+              </button>
+            ))}
+          </div>
+
+          <!-- Zone 02: Public Artifacts -->
+          <div class="zone-box zone-green">
+            <div class="zone-title">
+              <span>{locale === 'zh' ? '02 · 已公开工程与规范' : '02 · Public Artifacts'}</span>
+              <span class="pill pill-green">SYNCED</span>
+            </div>
+            <div class="zone-grid-2">
+              {artifactNodes.map((node) => (
+                <button
+                  type="button"
+                  class={`arch-node tone-${node.tone}`}
+                  data-node-id={node.id}
+                  aria-pressed="false"
+                >
+                  <div class="node-top">
+                    <span class="node-label">{node.label}</span>
+                    <span class={`pill pill-${node.tone}`}>{node.status}</span>
+                  </div>
+                  <span class="node-sub">{node.sublabel[locale]}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <!-- Zone 03: Gates -->
+          <div class="zone-box zone-red">
+            <div class="zone-title">
+              <span>{locale === 'zh' ? '03 · 纪律与门控' : '03 · Gates & Discipline'}</span>
+              <span class="pill pill-red">FAIL-CLOSED</span>
+            </div>
+            {gateNodes.map((node) => (
+              <button
+                type="button"
+                class={`arch-node tone-${node.tone}`}
+                data-node-id={node.id}
+                aria-pressed="false"
+              >
+                <div class="node-top">
+                  <span class="node-label">{node.label}</span>
+                  <span class={`pill pill-${node.tone}`}>{node.status}</span>
+                </div>
+                <span class="node-sub">{node.sublabel[locale]}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div class="fig-inspector" id="arch-inspector" aria-live="polite">
+          <div>
+            <div class="inspector-head">
+              <span class="inspector-title" id="insp-title">{defaultNode.label}</span>
+              <span class={`pill pill-${defaultNode.tone}`} id="insp-status">{defaultNode.status}</span>
+            </div>
+            <p class="inspector-detail" id="insp-detail">{defaultNode.detail[locale]}</p>
+            <p class="inspector-note" id="insp-note">{defaultNode.note[locale]}</p>
+          </div>
+          <a
+            id="insp-link"
+            class="btn"
+            href={defaultNode.href || '#'}
+            target="_blank"
+            rel="noopener noreferrer"
+            style={defaultNode.href ? '' : 'display: none;'}
+          >
+            {defaultNode.linkLabel ? `${defaultNode.linkLabel[locale]} ↗` : ''}
+          </a>
+        </div>
+      </div>
+
+      <p class="fig-caption">{ui.sections.fig1Caption}</p>
+    </div>
+  </section>
+
+  <!-- Research Principles & Thinking Matrix -->
+  <section id="principles" class="section">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <p class="section-tag">{ui.sections.matrixTag}</p>
+          <h2 class="section-title">{ui.sections.matrixTitle}</h2>
+          <p class="section-intro">{ui.sections.matrixIntro}</p>
+        </div>
+        <div class="filter-row" role="group" aria-label="Filter research tracks">
+          {matrixFilterKeys.map((key) => (
+            <button
+              type="button"
+              class={`filter-btn matrix-filter-btn ${key === 'all' ? 'active' : ''}`}
+              data-matrix-filter={key}
+              aria-pressed={key === 'all' ? 'true' : 'false'}
+            >
+              {ui.labels.matrixFilters[key]}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div class="matrix-wrap">
+        <table class="matrix-table" id="matrix-table">
+          <thead>
+            <tr>
+              <th>{ui.sections.matrixCols[0]}</th>
+              <th>{ui.sections.matrixCols[1]}</th>
+              <th>{ui.sections.matrixCols[2]}</th>
+              <th>{ui.sections.matrixCols[3]}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {PRINCIPLE_ROWS.map((row) => (
+              <tr data-matrix-cat={row.category}>
+                <td>
+                  <div class="matrix-track">
+                    <span class="matrix-code">{row.code}</span>
+                    <span class="matrix-name">{row.title[locale]}</span>
+                  </div>
+                </td>
+                <td>{row.question[locale]}</td>
+                <td>{row.stance[locale]}</td>
+                <td>
+                  <span class={`pill pill-${row.tone}`}>{row.status[locale]}</span>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- FIG. 2 Public Empirical Benchmarks -->
+  <section id="evidence" class="section">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <p class="section-tag">{ui.sections.evidenceTag}</p>
+          <h2 class="section-title">{ui.sections.evidenceTitle}</h2>
+          <p class="section-intro">{ui.sections.evidenceIntro}</p>
+        </div>
+      </div>
+
+      <div class="fig-frame">
+        <div class="fig-bar">
+          <span>FIG. 2 · QUANTITATIVE SUMMARY (PUBLIC REPOSITORY DOCUMENTATION)</span>
+          <span>SOURCES: hippo-proxy · dsh-plugin-xujie-memory · omniforge-studio</span>
+        </div>
+
+        <div class="charts-grid">
+          <!-- Panel A -->
+          <div class="chart-panel">
+            <h3 class="chart-title">
+              {locale === 'zh' ? 'A · 记忆召回与 Token 节省（公开基准）' : 'A · Memory Recall & Token Savings'}
+            </h3>
+            {PUBLIC_METRICS.memoryBars.map((bar) => (
+              <div class="bar-row">
+                <span class="bar-label">{bar.label[locale]}</span>
+                <span class="bar-val">{bar.display}</span>
+                <div class="bar-track">
+                  <div class={`bar-fill t-${bar.tone}`} style={`width: ${bar.value}%;`}></div>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <!-- Panel B -->
+          <div class="chart-panel">
+            <h3 class="chart-title">
+              {locale === 'zh' ? 'B · 单机确定性运行占用' : 'B · Local Runtime Footprint'}
+            </h3>
+            <div class="stat-grid-2x2">
+              {PUBLIC_METRICS.runtimeStats.map((st) => (
+                <div class="stat-tile">
+                  <span class="sv">{st.value}</span>
+                  <span class="sl">{st.label[locale]}</span>
+                  <span class="ss">{st.sub}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <!-- Panel C -->
+          <div class="chart-panel">
+            <h3 class="chart-title">
+              {locale === 'zh' ? 'C · OmniForge MCP 工具分布（共 80 个）' : 'C · OmniForge MCP Tools (80 Total)'}
+            </h3>
+            {PUBLIC_METRICS.mcpGroups.map((grp) => (
+              <div class="bar-row">
+                <span class="bar-label">{grp.label[locale]}</span>
+                <span class="bar-val">{grp.count}</span>
+                <div class="bar-track">
+                  <div
+                    class={`bar-fill t-${grp.tone}`}
+                    style={`width: ${Math.round((grp.count / maxMcp) * 100)}%;`}
+                  ></div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <p class="fig-caption">{ui.sections.fig2Caption}</p>
+    </div>
+  </section>
+
+  <!-- Public Projects & Artifacts -->
   <section id="projects" class="section">
     <div class="container">
-      <div class="section-header">
+      <div class="section-head">
         <div>
+          <p class="section-tag">{ui.sections.projectsTag}</p>
           <h2 class="section-title">{ui.sections.projectsTitle}</h2>
-          <p class="section-desc">{ui.sections.projectsIntro}</p>
+          <p class="section-intro">{ui.sections.projectsIntro}</p>
         </div>
         <a class="section-link" href={SITE.githubUrl} target="_blank" rel="noopener noreferrer">
-          GitHub ↗
+          github.com/{SITE.handle} ↗
         </a>
       </div>
 
@@ -103,30 +409,37 @@ function formatInline(text: string): string {
           const synced = getSyncedRepo(project.name);
           const stars = synced?.stargazers_count ?? 0;
           return (
-            <article class="project-card" id={`project-${project.id}`}>
-              <div class="project-card-top">
+            <article class={`project-card t-${project.tone}`} id={`project-${project.id}`}>
+              <div class="project-top">
                 <h3>{project.displayTitle[locale]}</h3>
-                <span class="project-badge">
-                  {project.status[locale]}{stars > 0 ? ` · ★ ${stars}` : ''}
+                <span class={`pill pill-${project.tone}`}>
+                  {project.badge[locale]}{stars > 0 ? ` · ★ ${stars}` : ''}
                 </span>
               </div>
               <p class="project-stack">{project.stack}</p>
               <p class="project-desc" set:html={formatInline(project.summary[locale])} />
+              <div class="project-boundary">
+                <strong>{ui.labels.boundaryLabel}</strong>
+                <span>{project.boundary[locale]}</span>
+              </div>
               <ul class="project-chips">
                 {project.metrics[locale].map((m) => (
                   <li>{m}</li>
                 ))}
               </ul>
-              <div class="project-card-footer">
-                {project.links.map((link) => (
-                  <a
-                    href={link.href}
-                    target={link.external ? '_blank' : undefined}
-                    rel={link.external ? 'noopener noreferrer' : undefined}
-                  >
-                    {link.label[locale]}{link.external ? ' ↗' : ''}
-                  </a>
-                ))}
+              <div class="project-footer">
+                <div class="project-links">
+                  {project.links.map((link) => (
+                    <a
+                      href={link.href}
+                      target={link.external ? '_blank' : undefined}
+                      rel={link.external ? 'noopener noreferrer' : undefined}
+                    >
+                      {link.label[locale]}{link.external ? ' ↗' : ''}
+                    </a>
+                  ))}
+                </div>
+                <span class="project-license">{project.license}</span>
               </div>
             </article>
           );
@@ -135,9 +448,7 @@ function formatInline(text: string): string {
 
       {extraRepos.length > 0 && (
         <div class="extra-repos">
-          <span class="extra-repos-label">
-            {locale === 'zh' ? '其他公开仓库' : 'More public repos'}
-          </span>
+          <span class="extra-repos-label">{ui.sections.extraReposLabel}</span>
           <div class="extra-repos-list">
             {extraRepos.map((repo) => (
               <a
@@ -147,9 +458,9 @@ function formatInline(text: string): string {
                 rel="noopener noreferrer"
                 title={repo.description || repo.name}
               >
-                <span class="repo-name">{repo.name}</span>
-                {repo.language && <span class="repo-meta">{repo.language}</span>}
-                {repo.stargazers_count > 0 && <span class="repo-meta">★ {repo.stargazers_count}</span>}
+                <span>{repo.name}</span>
+                {repo.language && <span class="meta">{repo.language}</span>}
+                {repo.stargazers_count > 0 && <span class="meta">★ {repo.stargazers_count}</span>}
               </a>
             ))}
           </div>
@@ -158,78 +469,36 @@ function formatInline(text: string): string {
     </div>
   </section>
 
-  <section id="research" class="section">
-    <div class="container">
-      <div class="section-header">
-        <div>
-          <h2 class="section-title">{ui.sections.researchTitle}</h2>
-          <p class="section-desc">{ui.sections.researchIntro}</p>
-        </div>
-      </div>
-
-      <div class="focus-grid">
-        {RESEARCH_DIRECTIONS.map((item) => (
-          <article class="focus-card">
-            <div class="focus-icon" aria-hidden="true">
-              {item.icon === 'memory' && (
-                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-                  <ellipse cx="12" cy="5" rx="8" ry="3" />
-                  <path d="M4 5v14c0 1.66 3.58 3 8 3s8-1.34 8-3V5" />
-                  <path d="M4 12c0 1.66 3.58 3 8 3s8-1.34 8-3" />
-                </svg>
-              )}
-              {item.icon === 'mcp' && (
-                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M12 2L2 7l10 5 10-5-10-5z" />
-                  <path d="M2 17l10 5 10-5" />
-                  <path d="M2 12l10 5 10-5" />
-                </svg>
-              )}
-              {item.icon === 'security' && (
-                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-                </svg>
-              )}
-            </div>
-            <h3>{item.title[locale]}</h3>
-            <p>{item.summary[locale]}</p>
-            <div class="focus-tags">
-              {item.keywords.map((kw) => (
-                <span>{kw}</span>
-              ))}
-            </div>
-          </article>
-        ))}
-      </div>
-    </div>
-  </section>
-
+  <!-- Writing / Notes -->
   <section id="writing" class="section">
     <div class="container">
-      <div class="section-header">
+      <div class="section-head">
         <div>
+          <p class="section-tag">{ui.sections.writingTag}</p>
           <h2 class="section-title">{ui.sections.writingTitle}</h2>
-          <p class="section-desc">{ui.sections.writingIntro}</p>
+          <p class="section-intro">{ui.sections.writingIntro}</p>
         </div>
         <a class="section-link" href={archiveHref}>{ui.sections.viewAll} →</a>
       </div>
 
-      <div class="post-panel">
+      <div class="notes-panel">
         {posts.slice(0, 6).map((post) => {
           const postHref = getLocalePath(locale, `posts/${post.data.routeSlug}`);
           return (
-            <a class="post-row" href={postHref}>
-              <time class="post-date" datetime={post.data.date.toISOString()}>
+            <a class="note-row" href={postHref}>
+              <time class="note-date" datetime={post.data.date.toISOString()}>
                 {formatDate(post.data.date, locale)}
               </time>
-              <div class="post-main">
-                <div class="post-title-line">
+              <div class="note-main">
+                <div class="note-title-line">
                   <h3>{post.data.title}</h3>
-                  <span class="post-tag">{ui.labels.categories[post.data.category]}</span>
+                  <span class={`pill pill-${categoryTone[post.data.category]}`}>
+                    {ui.labels.categories[post.data.category]}
+                  </span>
                 </div>
-                <p class="post-excerpt">{post.data.abstract}</p>
+                <p class="note-abstract">{post.data.abstract}</p>
               </div>
-              <span class="post-arrow" aria-hidden="true">→</span>
+              <span class="note-meta">{post.data.readingMinutes} min →</span>
             </a>
           );
         })}
@@ -237,18 +506,24 @@ function formatInline(text: string): string {
     </div>
   </section>
 
+  <!-- Amber Boundaries Callout + Contact -->
   <section id="contact" class="section">
     <div class="container">
-      <div class="contact-panel">
+      <div class="section-head">
         <div>
-          <h2>{ui.sections.contactTitle}</h2>
-          <p>{ui.sections.contactIntro}</p>
-          <span class="contact-email-text">{SITE.email}</span>
+          <p class="section-tag">{ui.sections.contactTag}</p>
+          <h2 class="section-title">{ui.sections.contactTitle}</h2>
+          <p class="section-intro">{ui.sections.contactIntro}</p>
+        </div>
+      </div>
+
+      <div class="contact-box">
+        <div>
+          <span class="pill pill-blue">{SITE.location[locale]} · {SITE.timezone}</span>
+          <p class="contact-email">{SITE.email}</p>
         </div>
         <div class="contact-actions">
-          <a class="btn btn-primary" href={`mailto:${SITE.email}`}>
-            {ui.labels.sendEmail}
-          </a>
+          <a class="btn btn-primary" href={`mailto:${SITE.email}`}>{ui.labels.sendEmail}</a>
           <button
             class="btn"
             type="button"
@@ -257,8 +532,77 @@ function formatInline(text: string): string {
           >
             {ui.labels.copyAddress}
           </button>
+          <a class="btn" href={SITE.githubUrl} target="_blank" rel="noopener noreferrer">
+            GitHub ↗
+          </a>
         </div>
+      </div>
+
+      <div class="callout callout-amber">
+        <p class="callout-title">{ui.boundary.title}</p>
+        <ul class="callout-list">
+          {ui.boundary.items.map((item) => (
+            <li>
+              <strong>{item.label}{locale === 'zh' ? '：' : ': '}</strong>{item.text}
+            </li>
+          ))}
+        </ul>
       </div>
     </div>
   </section>
+
+  <script is:inline define:vars={{ serializedNodes }}>
+    (() => {
+      const nodes = JSON.parse(serializedNodes);
+      const map = new Map(nodes.map((n) => [n.id, n]));
+      const btns = document.querySelectorAll('.arch-node');
+      const titleEl = document.getElementById('insp-title');
+      const statusEl = document.getElementById('insp-status');
+      const detailEl = document.getElementById('insp-detail');
+      const noteEl = document.getElementById('insp-note');
+      const linkEl = document.getElementById('insp-link');
+
+      btns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-node-id');
+          const data = map.get(id);
+          if (!data) return;
+          btns.forEach((b) => b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'));
+          if (titleEl) titleEl.textContent = data.label;
+          if (statusEl) {
+            statusEl.textContent = data.status;
+            statusEl.className = `pill pill-${data.tone}`;
+          }
+          if (detailEl) detailEl.textContent = data.detail;
+          if (noteEl) noteEl.textContent = data.note;
+          if (linkEl) {
+            if (data.href) {
+              linkEl.setAttribute('href', data.href);
+              linkEl.textContent = `${data.linkLabel} ↗`;
+              linkEl.style.display = '';
+            } else {
+              linkEl.style.display = 'none';
+            }
+          }
+        });
+      });
+
+      const matrixBtns = document.querySelectorAll('.matrix-filter-btn');
+      const matrixRows = document.querySelectorAll('#matrix-table tbody tr');
+      matrixBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const target = btn.getAttribute('data-matrix-filter') || 'all';
+          matrixBtns.forEach((b) => {
+            const on = b === btn;
+            b.classList.toggle('active', on);
+            b.setAttribute('aria-pressed', on ? 'true' : 'false');
+          });
+          matrixRows.forEach((row) => {
+            const cat = row.getAttribute('data-matrix-cat');
+            row.style.display = target === 'all' || cat === target ? '' : 'none';
+          });
+        });
+      });
+    })();
+  </script>
 </BaseLayout>
