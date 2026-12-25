@@ -487,8 +487,8 @@ export const DIAGRAM_NODES: DiagramNode[] = [
       zh: '公开 README 记录：200 轮 100% 召回 / 0 次闲置 LLM 调用。',
       en: 'Public README: 100% 200-turn recall / 0 idle LLM calls.',
     },
-    href: 'https://github.com/Shoren-Syi/dsh-plugin-xujie-memory',
-    linkLabel: { zh: 'GitHub 仓库', en: 'GitHub Repo' },
+    href: '/xujie-memory/',
+    linkLabel: { zh: '叙界记忆子站', en: 'Open Subsite' },
   },
   {
     id: 'omniforge',
@@ -723,9 +723,9 @@ export const PROJECTS: Project[] = [
       en: ['100% 200-turn recall', '-83.1% tokens', 'Win / macOS / Linux'],
     },
     links: [
+      { label: { zh: '子站主页', en: 'Subsite' }, href: '/xujie-memory/', external: false },
       { label: { zh: 'GitHub', en: 'GitHub' }, href: 'https://github.com/Shoren-Syi/dsh-plugin-xujie-memory', external: true },
       { label: { zh: 'npm', en: 'npm' }, href: 'https://www.npmjs.com/package/dsh-plugin-xujie-memory', external: true },
-      { label: { zh: '项目主页', en: 'Homepage' }, href: 'https://xujie-memory.fast-petal-8356.chatgpt.site', external: true },
     ],
   },
   {

@@ -42,7 +42,8 @@ const serializedNodes = JSON.stringify(
     tone: n.tone,
     detail: n.detail[locale],
     note: n.note[locale],
-    href: n.href || '',
+    href: n.href ? (n.href.startsWith('/') && locale === 'en' ? `/en${n.href}` : n.href) : '',
+    external: n.href ? n.href.startsWith('http') : false,
     linkLabel: n.linkLabel ? n.linkLabel[locale] : '',
   }))
 );
@@ -421,15 +422,20 @@ const categoryTone = {
               </ul>
               <div class="project-footer">
                 <div class="project-links">
-                  {project.links.map((link) => (
-                    <a
-                      href={link.href}
-                      target={link.external ? '_blank' : undefined}
-                      rel={link.external ? 'noopener noreferrer' : undefined}
-                    >
-                      {link.label[locale]}{link.external ? ' ↗' : ''}
-                    </a>
-                  ))}
+                  {project.links.map((link) => {
+                    const resolvedHref = !link.external && link.href.startsWith('/') && locale === 'en'
+                      ? `/en${link.href}`
+                      : link.href;
+                    return (
+                      <a
+                        href={resolvedHref}
+                        target={link.external ? '_blank' : undefined}
+                        rel={link.external ? 'noopener noreferrer' : undefined}
+                      >
+                        {link.label[locale]}{link.external ? ' ↗' : ' →'}
+                      </a>
+                    );
+                  })}
                 </div>
                 <span class="project-license">{project.license}</span>
               </div>
@@ -568,7 +574,15 @@ const categoryTone = {
           if (linkEl) {
             if (data.href) {
               linkEl.setAttribute('href', data.href);
-              linkEl.textContent = `${data.linkLabel} ↗`;
+              if (data.external) {
+                linkEl.setAttribute('target', '_blank');
+                linkEl.setAttribute('rel', 'noopener noreferrer');
+                linkEl.textContent = `${data.linkLabel} ↗`;
+              } else {
+                linkEl.removeAttribute('target');
+                linkEl.removeAttribute('rel');
+                linkEl.textContent = `${data.linkLabel} →`;
+              }
               linkEl.style.display = '';
             } else {
               linkEl.style.display = 'none';

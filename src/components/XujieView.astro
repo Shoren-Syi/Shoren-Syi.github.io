@@ -1,0 +1,630 @@
+---
+import '../styles/xujie.css';
+
+interface Props {
+  locale: 'zh' | 'en';
+}
+
+const { locale } = Astro.props;
+const isZh = locale === 'zh';
+const altPath = isZh ? '/en/xujie-memory/' : '/xujie-memory/';
+const homeHref = isZh ? '/' : '/en/';
+
+const t = isZh
+  ? {
+      title: '叙界记忆 · Xujie Memory — 记忆的价值在于不用想',
+      desc: '为 DeepSeek Harness 打造的温暖长期记忆插件。后台静静记下你提过的事与偏好，在需要的时候自然浮现。',
+      back: '← Shoren',
+      nav: { features: '功能', preview: '实机', how: '原理', start: '安装' },
+      badge: '为 DeepSeek Harness 而设计 · v0.5.0 · 开源 MIT',
+      h1Pre: '记忆的价值，',
+      h1Accent: '在于不用想。',
+      heroSub: '让每一次对话都拥有延续性。叙界记忆在后台轻声记下重要的偏好、约定与小事，需要时恰当地浮现在你身边。',
+      ctaStart: '开始使用',
+      ctaPreview: '看实机星海',
+      ctaGithub: 'GitHub ↗',
+      mockNote: '产品交互示意 · 非实机截图',
+      sbTitle: 'DeepSeek Harness',
+      sbNew: '＋ 新建会话',
+      sbPlugin: '◇ 叙界记忆',
+      sbRecent: '最近的会话',
+      sbChat1: '周末日常',
+      sbChat2: '旅行计划',
+      sbChat3: '项目讨论',
+      userMsg: '周末想出去吃饭，有什么推荐？',
+      memHead: '已轻声唤起相关记忆',
+      memText: '偏好：不太吃辣 · 来源：先前的对话',
+      aiMsg: '记得你平时不太吃辣。如果周末想轻松一点，可以试试清淡的江浙菜、手工面馆或温暖的日式定食。',
+      mascotKicker: 'A LITTLE MORE PERSONAL',
+      mascotTitle: '让每次相遇，都不必从头开始。',
+      mascotCopy: '那些你随口提过的小事、认真聊过的夜晚与约定，值得被好好安放。留给对话更多空间，让陪伴自然延续。',
+      mascotQuote: '“上下文窗口总有尽头，但重要的记忆不该随滚动条消失。”',
+      mascotLink: '认识叙界记忆 →',
+      previewKicker: 'LIVE STARFIELD WORKBENCH',
+      previewTitle: '推开侧栏，看见一座会呼吸的记忆星海',
+      previewSub: '以下为真实运行画面。每一颗微光星点都是一段发生过的回忆，支持直接钉住、编辑、归档与原文回溯。',
+      tab1: '动态星图',
+      tab2: '全景星海',
+      tab3: '节点与原话',
+      cap1: '实机录制：三层记忆场与关联连线',
+      cap2: '全景视角：hot / warm / cold 自然分层',
+      cap3: '节点详情：随时回看当时的原话与时间',
+      featKicker: 'A MEMORY THAT STAYS WITH YOU',
+      featTitle: '自然地记住，恰当地想起。',
+      featSub: '无需每次提醒模型去调用工具。重要的上下文，会在对话发生时安静地准备好。',
+      p1Num: '01 / REMEMBER',
+      p1Title: '重要的事，留在记忆里。',
+      p1Desc: '自动从对话中沉淀偏好、习惯与关键日期，每一条都强绑定原文，绝不凭空编造。',
+      p1Card: [
+        ['偏好', '不太吃辣', 'sky'],
+        ['习惯', '喜欢在早上安排工作', 'gold'],
+        ['约定', '记住项目的重要日期', 'gold'],
+      ],
+      p2Num: '02 / RECALL',
+      p2Title: '需要的时候，自然浮现。',
+      p2Desc: '随艾宾浩斯曲线自然沉淀，显式追问“以前 / 当时”仍能穿透冷层精准唤回。',
+      p2Card: [
+        ['1 · 识别当前对话', '语义线索', 'sky'],
+        ['2 · 召回相关记忆', '含冷层穿透', 'gold'],
+        ['3 · 平稳组装注入', '缓存友好', 'sky'],
+      ],
+      p3Num: '03 / RESPECT',
+      p3Title: '适度追问，不打断对话。',
+      p3Desc: '温柔而有分寸的追问节奏与预算护栏，不反复纠缠、不打扰正常的聊天心流。',
+      p3Card: [
+        ['单条事项', '最多追问 1 次', 'gold'],
+        ['每轮对话', '最多提及 1 件', 'sky'],
+        ['每次会话', '默认上限 6 次', 'gold'],
+      ],
+      howKicker: 'HOW IT WORKS',
+      howTitle: '每一轮对话，背后都有安心的记忆。',
+      howSub: '基于单一开源主仓内核 hippo-proxy，轻量、本地、零向量数据库。',
+      how1Title: '识别并记录',
+      how1Desc: '单文件 SQLite WAL 保存对话与记忆锚点，没有复杂容器，也不用担心隐私外泄。',
+      how2Title: '沉淀与唤回',
+      how2Desc: '遗忘不是删除：日常琐事随时间温柔退场，真正重要的事与明确的追问总能找到。',
+      how3Title: '平稳地注入',
+      how3Desc: '稳定前缀装配保住约 72% KV 缓存，同时保留原生【海马体记忆】全量设置控制台。',
+      metrics: [
+        ['100%', '200 轮长对话召回'],
+        ['-83.1%', 'Token 消耗降低'],
+        ['59 MB', '峰值内存占用'],
+        ['0 次', '闲置偷跑 LLM 调用'],
+      ],
+      startKicker: 'GET STARTED',
+      startTitle: '让对话，从记得开始。',
+      startSub: '一行命令接入 DeepSeek Harness；未配置抽取 Key 时，也会安全在本地保留原文。',
+      cmdTab1: 'npm 插件安装（推荐）',
+      cmdTab2: '手动安装内核',
+      copyBtn: '复制命令',
+      copiedMsg: '已复制命令',
+      req: '需要 DSH 0.2 预览版与 Node.js ^22.19 或 ≥ 24。Windows x64 已内置 Python 运行时；macOS / Linux 请准备系统 Python 3.10+。',
+      sisterTitle: '探索更多 · Xujie Game',
+      sisterSub: '除了记忆工具，也可以去看看同系列的小游戏与创意作品。',
+      sisterBtn: '前往 xujiegame.cn ↗',
+      footerNote: '叙界记忆 · 为 DeepSeek Harness 打造的温暖长期记忆插件',
+      footerHome: '返回 Shoren 主站',
+      footerKernel: '上游内核 hippo-proxy',
+    }
+  : {
+      title: 'Xujie Memory — Memory that stays gently with you',
+      desc: 'A warm long-term memory plugin for DeepSeek Harness. Quietly remembers preferences, habits, and promises—and recalls them naturally when they matter.',
+      back: '← Shoren',
+      nav: { features: 'Features', preview: 'Live View', how: 'How it works', start: 'Install' },
+      badge: 'Designed for DeepSeek Harness · v0.5.0 · MIT',
+      h1Pre: 'The value of memory ',
+      h1Accent: 'is not having to think about it.',
+      heroSub: 'Give every conversation gentle continuity. Xujie Memory listens quietly in the background, keeps what matters anchored to your words, and brings it back right when you need it.',
+      ctaStart: 'Get started',
+      ctaPreview: 'See live starfield',
+      ctaGithub: 'GitHub ↗',
+      mockNote: 'Product illustration · not a live screenshot',
+      sbTitle: 'DeepSeek Harness',
+      sbNew: '+ New chat',
+      sbPlugin: '◇ Xujie Memory',
+      sbRecent: 'Recent chats',
+      sbChat1: 'Everyday',
+      sbChat2: 'Trip plans',
+      sbChat3: 'Project notes',
+      userMsg: 'Any dinner ideas for this weekend?',
+      memHead: 'Quietly recalled memory',
+      memText: 'Preference: prefers mild / non-spicy food · Source: earlier chat',
+      aiMsg: "I remember you usually prefer non-spicy dishes. For a relaxed weekend meal, light Jiangnan cuisine, handmade noodles, or a cozy Japanese set meal could be lovely.",
+      mascotKicker: 'A LITTLE MORE PERSONAL',
+      mascotTitle: 'So every reunion never has to start from zero.',
+      mascotCopy: 'The small things you mention in passing, late-night talks, and quiet promises deserve a safe place to rest—giving your conversations room to grow naturally.',
+      mascotQuote: '“Context windows always end, but meaningful moments shouldn’t fade off the scroll.”',
+      mascotLink: 'Meet Xujie Memory →',
+      previewKicker: 'LIVE STARFIELD WORKBENCH',
+      previewTitle: 'Open the sidebar to a breathing sea of memories',
+      previewSub: 'Real captures from the running plugin. Every softly glowing star links back to what was actually said—pin, edit, archive, or revisit anytime.',
+      tab1: 'Live Starfield',
+      tab2: 'Overview',
+      tab3: 'Node & Quote',
+      cap1: 'Live capture: 3-tier memory field and node links',
+      cap2: 'Full field: natural hot / warm / cold layers',
+      cap3: 'Node inspector: revisit the exact original message',
+      featKicker: 'A MEMORY THAT STAYS WITH YOU',
+      featTitle: 'Remembers naturally. Recalls gently.',
+      featSub: 'No need to remind the model to invoke memory tools. Relevant context quietly arrives as the conversation unfolds.',
+      p1Num: '01 / REMEMBER',
+      p1Title: 'What matters stays safely kept.',
+      p1Desc: 'Captures preferences, routines, and important dates—every memory remains anchored verbatim to the source utterance.',
+      p1Card: [
+        ['Preference', 'Not fond of spicy food', 'sky'],
+        ['Routine', 'Plans work in the morning', 'gold'],
+        ['Anchor', 'Remembers key dates', 'gold'],
+      ],
+      p2Num: '02 / RECALL',
+      p2Title: 'Surfaces right when needed.',
+      p2Desc: 'Settles naturally along an Ebbinghaus curve, while explicit cues (“before”, “back then”) still reach cold storage cleanly.',
+      p2Card: [
+        ['1 · Read current turn', 'Cue detection', 'sky'],
+        ['2 · Retrieve memories', 'Cold-layer reach', 'gold'],
+        ['3 · Pack calmly', 'Cache-friendly', 'sky'],
+      ],
+      p3Num: '03 / RESPECT',
+      p3Title: 'Thoughtful follow-ups, never intrusive.',
+      p3Desc: 'Gentle pacing limits and budget guards keep the plugin helpful without ever interrupting your flow.',
+      p3Card: [
+        ['Per item', 'At most 1 follow-up', 'gold'],
+        ['Per turn', 'At most 1 mention', 'sky'],
+        ['Per session', 'Up to 6 by default', 'gold'],
+      ],
+      howKicker: 'HOW IT WORKS',
+      howTitle: 'Quiet, local care behind every turn.',
+      howSub: 'Built on the open-source hippo-proxy kernel: lightweight, local-first, zero vector database.',
+      how1Title: 'Listen & anchor',
+      how1Desc: 'Stored in a single SQLite WAL file anchored to original words—no bulky containers or hidden cloud sync.',
+      how2Title: 'Settle & recall',
+      how2Desc: 'Forgetting is not deleting: passing trivia softly fades while meaningful anchors remain reachable.',
+      how3Title: 'Inject smoothly',
+      how3Desc: 'Prefix-stable packing preserves ~72% KV cache, paired with a full native settings console inside DSH.',
+      metrics: [
+        ['100%', '200-turn recall'],
+        ['-83.1%', 'Token savings'],
+        ['59 MB', 'Peak RAM'],
+        ['0', 'Idle LLM calls'],
+      ],
+      startKicker: 'GET STARTED',
+      startTitle: 'Begin every chat with memory.',
+      startSub: 'Add Xujie Memory to DeepSeek Harness in one command. Raw conversations stay safely local even without an extraction key.',
+      cmdTab1: 'Plugin via npm (Recommended)',
+      cmdTab2: 'Manual kernel install',
+      copyBtn: 'Copy',
+      copiedMsg: 'Command copied',
+      req: 'Requires DSH 0.2 preview and Node.js ^22.19 or ≥ 24. Windows x64 bundles Python; macOS / Linux require system Python 3.10+.',
+      sisterTitle: 'Explore more · Xujie Game',
+      sisterSub: 'Discover small games and creative experiments from the same maker.',
+      sisterBtn: 'Visit xujiegame.cn ↗',
+      footerNote: 'Xujie Memory · A warm long-term memory plugin for DeepSeek Harness',
+      footerHome: 'Back to Shoren',
+      footerKernel: 'hippo-proxy kernel',
+    };
+
+const cmd1 = 'dsh plugin --profile web add dsh-plugin-xujie-memory';
+const cmd2 = 'pip install "hippo-proxy @ git+https://github.com/Shoren-Syi/hippo-proxy.git@main"';
+---
+
+<!doctype html>
+<html lang={isZh ? 'zh-CN' : 'en'}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{t.title}</title>
+    <meta name="description" content={t.desc} />
+    <link rel="canonical" href={new URL(isZh ? '/xujie-memory/' : '/en/xujie-memory/', 'https://shoren-syi.github.io').href} />
+    <link rel="alternate" hreflang="zh-CN" href="https://shoren-syi.github.io/xujie-memory/" />
+    <link rel="alternate" hreflang="en" href="https://shoren-syi.github.io/en/xujie-memory/" />
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23fff3dd'/%3E%3Cpath d='M32 12l4.8 15.2L52 32l-15.2 4.8L32 52l-4.8-15.2L12 32l15.2-4.8z' fill='%23b87a2e'/%3E%3C/svg%3E" />
+    <meta property="og:title" content={t.title} />
+    <meta property="og:description" content={t.desc} />
+    <meta property="og:image" content="https://shoren-syi.github.io/xujie-memory/mascot.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Noto+Sans+SC:wght@400;500;600&family=Noto+Serif+SC:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <header class="xj-header">
+      <div class="xj-container xj-header-inner">
+        <div class="xj-brand-group">
+          <a class="xj-back-pill" href={homeHref}>{t.back}</a>
+          <a class="xj-brand" href="#">
+            <span class="xj-star-mark" aria-hidden="true">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 2l2.4 7.6L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4z" />
+              </svg>
+            </span>
+            <span>{isZh ? '叙界记忆' : 'Xujie Memory'}</span>
+          </a>
+        </div>
+
+        <div class="xj-nav-wrap">
+          <nav class="xj-nav" aria-label="Page navigation">
+            <a href="#preview">{t.nav.preview}</a>
+            <a href="#features">{t.nav.features}</a>
+            <a href="#how" class="hide-sm">{t.nav.how}</a>
+            <a href="#start">{t.nav.start}</a>
+          </nav>
+          <a class="xj-lang-btn" href={altPath}>{isZh ? 'EN' : '中文'}</a>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <!-- Hero -->
+      <section class="xj-hero">
+        <div class="xj-sparkles" aria-hidden="true">
+          <svg class="xj-sp" style="top: 12%; left: 11%;" width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 2l2 7 7 2-7 2-2 7-2-7-7-2 7-2z" />
+          </svg>
+          <svg class="xj-sp s2" style="top: 18%; right: 13%;" width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 2l2 7 7 2-7 2-2 7-2-7-7-2 7-2z" />
+          </svg>
+          <svg class="xj-sp s3" style="top: 38%; left: 6%;" width="11" height="11" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 2l2 7 7 2-7 2-2 7-2-7-7-2 7-2z" />
+          </svg>
+          <svg class="xj-sp" style="top: 34%; right: 7%;" width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 2l2 7 7 2-7 2-2 7-2-7-7-2 7-2z" />
+          </svg>
+        </div>
+
+        <div class="xj-container" style="position: relative; z-index: 2;">
+          <div class="xj-badge">
+            <span class="xj-badge-dot" aria-hidden="true"></span>
+            <span>{t.badge}</span>
+          </div>
+
+          <h1 class="xj-hero-title">
+            {t.h1Pre}<br />
+            <span class="accent">{t.h1Accent}</span>
+          </h1>
+          <p class="xj-hero-sub">{t.heroSub}</p>
+
+          <div class="xj-hero-actions">
+            <a class="xj-btn xj-btn-primary" href="#start">{t.ctaStart} →</a>
+            <a class="xj-btn" href="#preview">{t.ctaPreview}</a>
+            <a
+              class="xj-btn"
+              href="https://github.com/Shoren-Syi/dsh-plugin-xujie-memory"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {t.ctaGithub}
+            </a>
+          </div>
+
+          <!-- Warm Product Mockup -->
+          <div class="xj-window">
+            <div class="xj-window-bar">
+              <div class="xj-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+              <span class="xj-window-note">{t.mockNote}</span>
+            </div>
+            <div class="xj-window-body">
+              <aside class="xj-sidebar">
+                <div class="xj-sb-title">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" style="color: var(--xj-gold);">
+                    <path d="M12 3l2.2 6.8L21 12l-6.8 2.2L12 21l-2.2-6.8L3 12l6.8-2.2z" />
+                  </svg>
+                  <span>{t.sbTitle}</span>
+                </div>
+                <div class="xj-sb-item">{t.sbNew}</div>
+                <div class="xj-sb-item">{t.sbPlugin}</div>
+                <div class="xj-sb-label">{t.sbRecent}</div>
+                <div class="xj-sb-item active">{t.sbChat1}</div>
+                <div class="xj-sb-item">{t.sbChat2}</div>
+                <div class="xj-sb-item">{t.sbChat3}</div>
+              </aside>
+              <div class="xj-chat">
+                <div class="xj-msg-user">{t.userMsg}</div>
+                <div class="xj-memory-chip">
+                  <div class="xj-memory-chip-head">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor">
+                      <path d="M12 2l2.2 6.8L21 11l-6.8 2.2L12 20l-2.2-6.8L3 11l6.8-2.2z" />
+                    </svg>
+                    <span>{t.memHead}</span>
+                  </div>
+                  <div class="xj-memory-chip-text">{t.memText}</div>
+                </div>
+                <div class="xj-msg-ai">{t.aiMsg}</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Seamless Mascot Story Section -->
+      <section class="xj-section" style="padding-top: 24px;">
+        <div class="xj-container">
+          <div class="xj-mascot-card">
+            <div class="xj-mascot-copy">
+              <p class="xj-kicker">{t.mascotKicker}</p>
+              <h2 class="xj-sec-title">{t.mascotTitle}</h2>
+              <p class="xj-sec-sub">{t.mascotCopy}</p>
+              <p class="xj-mascot-quote">{t.mascotQuote}</p>
+              <a class="xj-btn" href="#features">{t.mascotLink}</a>
+            </div>
+            <div class="xj-mascot-media">
+              <img src="/xujie-memory/mascot.png" alt="Xujie Memory mascot smiling in warm sunlight" loading="eager" />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Real Starfield Showcase -->
+      <section id="preview" class="xj-section" style="padding-top: 32px;">
+        <div class="xj-container">
+          <div class="xj-sec-head-center">
+            <p class="xj-kicker">{t.previewKicker}</p>
+            <h2 class="xj-sec-title">{t.previewTitle}</h2>
+            <p class="xj-sec-sub">{t.previewSub}</p>
+          </div>
+
+          <div class="xj-showcase">
+            <div class="xj-showcase-bar">
+              <div class="xj-tabs" role="tablist">
+                <button type="button" class="xj-tab active" data-shot="gif" data-cap={t.cap1} aria-pressed="true">{t.tab1}</button>
+                <button type="button" class="xj-tab" data-shot="dash" data-cap={t.cap2} aria-pressed="false">{t.tab2}</button>
+                <button type="button" class="xj-tab" data-shot="detail" data-cap={t.cap3} aria-pressed="false">{t.tab3}</button>
+              </div>
+              <span class="xj-showcase-caption" id="xj-shot-cap">{t.cap1}</span>
+            </div>
+            <div class="xj-showcase-stage">
+              <img id="shot-gif" src="/xujie-memory/memory-board.gif" alt={t.cap1} loading="eager" />
+              <img id="shot-dash" src="/xujie-memory/memory-dashboard.png" alt={t.cap2} hidden loading="eager" />
+              <img id="shot-detail" src="/xujie-memory/board-detail.png" alt={t.cap3} hidden loading="eager" />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3 Gentle Pillars -->
+      <section id="features" class="xj-section">
+        <div class="xj-container">
+          <div class="xj-sec-head-center">
+            <p class="xj-kicker">{t.featKicker}</p>
+            <h2 class="xj-sec-title">{t.featTitle}</h2>
+            <p class="xj-sec-sub">{t.featSub}</p>
+          </div>
+
+          <div class="xj-pillars">
+            <article class="xj-pillar">
+              <p class="xj-pillar-num">{t.p1Num}</p>
+              <h3>{t.p1Title}</h3>
+              <p>{t.p1Desc}</p>
+              <div class="xj-mini-card">
+                {t.p1Card.map(([k, v, tone]) => (
+                  <div class="xj-mini-row">
+                    <span>{v}</span>
+                    <span class={tone === 'sky' ? 'tag tag-sky' : 'tag'}>{k}</span>
+                  </div>
+                ))}
+              </div>
+            </article>
+
+            <article class="xj-pillar">
+              <p class="xj-pillar-num">{t.p2Num}</p>
+              <h3>{t.p2Title}</h3>
+              <p>{t.p2Desc}</p>
+              <div class="xj-mini-card">
+                {t.p2Card.map(([k, v, tone]) => (
+                  <div class="xj-mini-row">
+                    <span>{k}</span>
+                    <span class={tone === 'sky' ? 'tag tag-sky' : 'tag'}>{v}</span>
+                  </div>
+                ))}
+              </div>
+            </article>
+
+            <article class="xj-pillar">
+              <p class="xj-pillar-num">{t.p3Num}</p>
+              <h3>{t.p3Title}</h3>
+              <p>{t.p3Desc}</p>
+              <div class="xj-mini-card">
+                {t.p3Card.map(([k, v, tone]) => (
+                  <div class="xj-mini-row">
+                    <span>{k}</span>
+                    <span class={tone === 'sky' ? 'tag tag-sky' : 'tag'}>{v}</span>
+                  </div>
+                ))}
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- How It Works -->
+      <section id="how" class="xj-section" style="padding-top: 28px;">
+        <div class="xj-container">
+          <div class="xj-sec-head-center">
+            <p class="xj-kicker">{t.howKicker}</p>
+            <h2 class="xj-sec-title">{t.howTitle}</h2>
+            <p class="xj-sec-sub">{t.howSub}</p>
+          </div>
+
+          <div class="xj-how-grid">
+            <div class="xj-how-card">
+              <div class="xj-how-icon" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 20h9" />
+                  <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" />
+                </svg>
+              </div>
+              <h3>{t.how1Title}</h3>
+              <p>{t.how1Desc}</p>
+            </div>
+            <div class="xj-how-card">
+              <div class="xj-how-icon sky" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="9" />
+                  <path d="M12 7v5l3 2" />
+                </svg>
+              </div>
+              <h3>{t.how2Title}</h3>
+              <p>{t.how2Desc}</p>
+            </div>
+            <div class="xj-how-card">
+              <div class="xj-how-icon" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 3l2.2 6.8L21 12l-6.8 2.2L12 21l-2.2-6.8L3 12l6.8-2.2z" />
+                </svg>
+              </div>
+              <h3>{t.how3Title}</h3>
+              <p>{t.how3Desc}</p>
+            </div>
+          </div>
+
+          <div class="xj-metrics-bar">
+            {t.metrics.map(([v, l]) => (
+              <div class="xj-metric">
+                <div class="xj-metric-val">{v}</div>
+                <div class="xj-metric-lbl">{l}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <!-- Get Started -->
+      <section id="start" class="xj-section">
+        <div class="xj-container">
+          <div class="xj-start-card">
+            <p class="xj-kicker">{t.startKicker}</p>
+            <h2 class="xj-sec-title">{t.startTitle}</h2>
+            <p class="xj-sec-sub">{t.startSub}</p>
+
+            <div class="xj-cmd-box">
+              <div class="xj-cmd-head">
+                <div class="xj-tabs">
+                  <button type="button" class="xj-tab active" data-cmd={cmd1} aria-pressed="true">{t.cmdTab1}</button>
+                  <button type="button" class="xj-tab" data-cmd={cmd2} aria-pressed="false">{t.cmdTab2}</button>
+                </div>
+                <a
+                  href="https://github.com/Shoren-Syi/dsh-plugin-xujie-memory#readme"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  style="font-size: 0.78rem; color: var(--xj-gold);"
+                >
+                  README ↗
+                </a>
+              </div>
+              <div class="xj-cmd-body">
+                <code class="xj-cmd-code" id="xj-cmd-text">{cmd1}</code>
+                <button type="button" class="xj-copy-btn" id="xj-copy-cmd" data-copied={t.copiedMsg}>
+                  {t.copyBtn}
+                </button>
+              </div>
+            </div>
+
+            <p class="xj-req-note">{t.req}</p>
+          </div>
+
+          <!-- Quiet Sister Project Link (relocated near footer for gentler storytelling) -->
+          <div class="xj-sister-card">
+            <div>
+              <strong>{t.sisterTitle}</strong>
+              <p>{t.sisterSub}</p>
+            </div>
+            <a class="xj-btn" href="https://xujiegame.cn/games" target="_blank" rel="noopener noreferrer">
+              {t.sisterBtn}
+            </a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="xj-footer">
+      <div class="xj-container xj-footer-inner">
+        <div>{t.footerNote}</div>
+        <div class="xj-footer-links">
+          <a href={homeHref}>{t.footerHome}</a>
+          <a href="https://github.com/Shoren-Syi/dsh-plugin-xujie-memory" target="_blank" rel="noopener noreferrer">GitHub</a>
+          <a href="https://www.npmjs.com/package/dsh-plugin-xujie-memory" target="_blank" rel="noopener noreferrer">npm</a>
+          <a href="https://github.com/Shoren-Syi/hippo-proxy" target="_blank" rel="noopener noreferrer">{t.footerKernel}</a>
+          <a href={altPath}>{isZh ? 'English' : '简体中文'}</a>
+        </div>
+      </div>
+    </footer>
+
+    <div class="xj-toast" id="xj-toast" role="status" aria-live="polite"></div>
+
+    <script is:inline>
+      (() => {
+        // Showcase tabs
+        const shotTabs = document.querySelectorAll('[data-shot]');
+        const capEl = document.getElementById('xj-shot-cap');
+        const shots = {
+          gif: document.getElementById('shot-gif'),
+          dash: document.getElementById('shot-dash'),
+          detail: document.getElementById('shot-detail'),
+        };
+        shotTabs.forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const key = btn.getAttribute('data-shot');
+            const cap = btn.getAttribute('data-cap') || '';
+            shotTabs.forEach((b) => {
+              const on = b === btn;
+              b.classList.toggle('active', on);
+              b.setAttribute('aria-pressed', on ? 'true' : 'false');
+            });
+            Object.entries(shots).forEach(([k, img]) => {
+              if (img) img.hidden = k !== key;
+            });
+            if (capEl) capEl.textContent = cap;
+          });
+        });
+
+        // Install command tabs & copy
+        const cmdTabs = document.querySelectorAll('[data-cmd]');
+        const cmdText = document.getElementById('xj-cmd-text');
+        const copyBtn = document.getElementById('xj-copy-cmd');
+        const toast = document.getElementById('xj-toast');
+        let timer = null;
+
+        cmdTabs.forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const cmd = btn.getAttribute('data-cmd') || '';
+            cmdTabs.forEach((b) => {
+              const on = b === btn;
+              b.classList.toggle('active', on);
+              b.setAttribute('aria-pressed', on ? 'true' : 'false');
+            });
+            if (cmdText) cmdText.textContent = cmd;
+          });
+        });
+
+        copyBtn?.addEventListener('click', async () => {
+          const val = cmdText?.textContent?.trim() || '';
+          const msg = copyBtn.getAttribute('data-copied') || 'Copied';
+          const original = copyBtn.textContent || 'Copy';
+          if (!val) return;
+          try {
+            await navigator.clipboard.writeText(val);
+          } catch {
+            const ta = document.createElement('textarea');
+            ta.value = val;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            ta.remove();
+          }
+          copyBtn.textContent = `${msg} ✓`;
+          setTimeout(() => {
+            copyBtn.textContent = original;
+          }, 1600);
+          if (toast) {
+            toast.textContent = msg;
+            toast.classList.add('show');
+            clearTimeout(timer);
+            timer = setTimeout(() => toast.classList.remove('show'), 1800);
+          }
+        });
+      })();
+    </script>
+  </body>
+</html>
