@@ -171,8 +171,8 @@ const categoryTone = {
                 aria-pressed={node.id === defaultNode.id ? 'true' : 'false'}
               >
                 <div class="node-top">
-                  <span class="node-label">{node.label}</span>
                   <span class={`pill pill-${node.tone}`}>{node.status}</span>
+                  <span class="node-label">{node.label}</span>
                 </div>
                 <span class="node-sub">{node.sublabel[locale]}</span>
               </button>
@@ -194,8 +194,8 @@ const categoryTone = {
                   aria-pressed="false"
                 >
                   <div class="node-top">
-                    <span class="node-label">{node.label}</span>
                     <span class={`pill pill-${node.tone}`}>{node.status}</span>
+                    <span class="node-label">{node.label}</span>
                   </div>
                   <span class="node-sub">{node.sublabel[locale]}</span>
                 </button>
@@ -217,8 +217,8 @@ const categoryTone = {
                 aria-pressed="false"
               >
                 <div class="node-top">
-                  <span class="node-label">{node.label}</span>
                   <span class={`pill pill-${node.tone}`}>{node.status}</span>
+                  <span class="node-label">{node.label}</span>
                 </div>
                 <span class="node-sub">{node.sublabel[locale]}</span>
               </button>
@@ -403,10 +403,10 @@ const categoryTone = {
           return (
             <article class={`project-card t-${project.tone}`} id={`project-${project.id}`}>
               <div class="project-top">
-                <h3>{project.displayTitle[locale]}</h3>
                 <span class={`pill pill-${project.tone}`}>
                   {project.badge[locale]}{stars > 0 ? ` · ★ ${stars}` : ''}
                 </span>
+                <h3>{project.displayTitle[locale]}</h3>
               </div>
               <p class="project-stack">{project.stack}</p>
               <p class="project-desc" set:html={formatInline(project.summary[locale])} />
@@ -443,17 +443,15 @@ const categoryTone = {
           <span class="extra-repos-label">{ui.sections.extraReposLabel}</span>
           <div class="extra-repos-list">
             {extraRepos.map((repo) => (
-              <a
+              <span
                 class="extra-repo-chip"
-                href={repo.html_url}
-                target="_blank"
-                rel="noopener noreferrer"
-                title={repo.description || repo.name}
+                aria-disabled="true"
+                title={locale === 'zh' ? '仅同步展示，暂不开放直达入口' : 'Synced listing only (non-interactive)'}
               >
                 <span>{repo.name}</span>
                 {repo.language && <span class="meta">{repo.language}</span>}
                 {repo.stargazers_count > 0 && <span class="meta">★ {repo.stargazers_count}</span>}
-              </a>
+              </span>
             ))}
           </div>
         </div>
@@ -595,6 +593,63 @@ const categoryTone = {
           });
         });
       });
+      // Scroll-spy for top navigation links on homepage
+      const navLinks = Array.from(document.querySelectorAll('.site-nav a'));
+      const sectionIds = ['architecture', 'projects', 'writing', 'contact'];
+      const sections = sectionIds
+        .map((id) => document.getElementById(id))
+        .filter((el) => Boolean(el));
+
+      function setActiveNav(id) {
+        navLinks.forEach((link) => {
+          const href = link.getAttribute('href') || '';
+          const match = id
+            ? (id === 'writing'
+                ? href.endsWith('/posts/') || href.endsWith('#writing')
+                : href.endsWith(`#${id}`))
+            : false;
+          link.classList.toggle('active', match);
+        });
+      }
+
+      if (sections.length > 0) {
+        const updateActive = () => {
+          const docBottom = window.scrollY + window.innerHeight;
+          const totalHeight = document.documentElement.scrollHeight;
+          if (window.scrollY < 160) {
+            setActiveNav('');
+            return;
+          }
+          if (docBottom >= totalHeight - 24) {
+            setActiveNav('contact');
+            return;
+          }
+          const marker = window.scrollY + 140;
+          let current = '';
+          for (const sec of sections) {
+            if (sec.offsetTop <= marker) {
+              current = sec.id;
+            }
+          }
+          setActiveNav(current);
+        };
+
+        let ticking = false;
+        window.addEventListener(
+          'scroll',
+          () => {
+            if (!ticking) {
+              requestAnimationFrame(() => {
+                updateActive();
+                ticking = false;
+              });
+              ticking = true;
+            }
+          },
+          { passive: true }
+        );
+        updateActive();
+      }
     })();
   </script>
 </BaseLayout>
