@@ -16,9 +16,7 @@ const { Content, headings } = await render(post);
 const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
 const altPath = getLocalePath(locale === 'zh' ? 'en' : 'zh', `posts/${post.data.routeSlug}`);
 const archiveHref = getLocalePath(locale, 'posts');
-const canonicalUrl = new URL(getLocalePath(locale, `posts/${post.data.routeSlug}`), SITE.url).href;
 const related = PROJECTS.filter((p) => post.data.relatedProjects.includes(p.id));
-const citationText = `${SITE.author} (${post.data.date.getUTCFullYear()}). "${post.data.title}." ${canonicalUrl}`;
 ---
 
 <BaseLayout
@@ -34,30 +32,20 @@ const citationText = `${SITE.author} (${post.data.date.getUTCFullYear()}). "${po
 
       <header class="article-header">
         <div class="article-meta">
-          <span class="cat">{ui.labels.categories[post.data.category]}</span>
-          <span>·</span>
+          <span class="post-tag">{ui.labels.categories[post.data.category]}</span>
           <time datetime={post.data.date.toISOString()}>
-            {ui.labels.published} {formatDate(post.data.date, locale)}
+            {formatDate(post.data.date, locale)}
           </time>
           {post.data.updated && (
-            <>
-              <span>·</span>
-              <span>{ui.labels.updated} {formatDate(post.data.updated, locale)}</span>
-            </>
+            <span>· {ui.labels.updated} {formatDate(post.data.updated, locale)}</span>
           )}
-          <span>·</span>
-          <span>{post.data.readingMinutes} {ui.labels.minRead}</span>
+          <span>· {post.data.readingMinutes} {ui.labels.minRead}</span>
         </div>
-
         <h1 class="article-title">{post.data.title}</h1>
-
-        <div class="article-abstract">
-          <p class="article-abstract-label">{ui.labels.abstract}</p>
-          <p>{post.data.abstract}</p>
-        </div>
+        <p class="article-lead">{post.data.abstract}</p>
       </header>
 
-      <div class="article-body-layout">
+      <div class="article-layout">
         <div class="prose">
           <Content />
         </div>
@@ -73,13 +61,13 @@ const citationText = `${SITE.author} (${post.data.date.getUTCFullYear()}). "${po
               ))}
             </ul>
             {related.length > 0 && (
-              <div style="margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--rule);">
+              <div style="margin-top: 24px;">
                 <p class="article-toc-title">{ui.labels.related}</p>
                 <ul>
                   {related.map((proj) => (
                     <li>
                       <a href={proj.links[0].href} target="_blank" rel="noopener noreferrer">
-                        {proj.name} ↗
+                        {proj.displayTitle[locale]} ↗
                       </a>
                     </li>
                   ))}
@@ -91,27 +79,17 @@ const citationText = `${SITE.author} (${post.data.date.getUTCFullYear()}). "${po
       </div>
 
       <footer class="article-footer">
-        <div class="citation-box">
-          <p class="citation-label">{ui.labels.citationLabel}</p>
-          <p>{citationText}</p>
-        </div>
-
-        <div class="discuss-box">
-          <h3>{ui.labels.discussTitle}</h3>
-          <p>{ui.labels.discussText}</p>
-          <div class="contact-actions">
-            <a class="inline-action" href={`mailto:${SITE.email}?subject=${encodeURIComponent(post.data.title)}`}>
-              {SITE.email} ↗
-            </a>
-            <button
-              type="button"
-              class="inline-action"
-              data-copy={SITE.email}
-              data-copied-label={ui.hero.copied}
-            >
-              {ui.labels.copyAddress}
-            </button>
+        <div class="discuss-card">
+          <div>
+            <h3>{ui.labels.discussTitle}</h3>
+            <p>{ui.labels.discussText}</p>
           </div>
+          <a
+            class="btn btn-primary"
+            href={`mailto:${SITE.email}?subject=${encodeURIComponent(post.data.title)}`}
+          >
+            {ui.labels.sendEmail}
+          </a>
         </div>
 
         {(prevPost || nextPost) && (

@@ -30,10 +30,6 @@ const activeCategories = categories.filter(
 >
   <section class="page-head">
     <div class="container">
-      <div class="section-meta">
-        <span class="section-num">ARCHIVE</span>
-        <span class="section-en">{ui.sections.writingEnLabel}</span>
-      </div>
       <h1 class="page-title">{ui.sections.writingTitle}</h1>
       <p class="page-desc">{ui.sections.writingIntro}</p>
 
@@ -52,31 +48,25 @@ const activeCategories = categories.filter(
     </div>
   </section>
 
-  <section class="section" style="padding-top: 24px; border-bottom: none;">
+  <section class="section" style="padding-top: 8px;">
     <div class="container">
-      <div class="post-list" id="archive-list">
+      <div class="post-panel" id="archive-list">
         {posts.map((post) => {
           const postHref = getLocalePath(locale, `posts/${post.data.routeSlug}`);
           return (
-            <article class="post-row" data-category={post.data.category}>
-              <div class="post-date-col">
-                <time class="post-date" datetime={post.data.date.toISOString()}>
-                  {formatDate(post.data.date, locale)}
-                </time>
-                <span class="post-cat">{ui.labels.categories[post.data.category]}</span>
-              </div>
-              <div class="post-content">
-                <h3>
-                  <a href={postHref}>{post.data.title}</a>
-                </h3>
-                <p class="post-abstract">{post.data.abstract}</p>
-                <div class="post-meta-line">
-                  <span>{post.data.readingMinutes} {ui.labels.minRead}</span>
-                  <span>{post.data.tags.join(' · ')}</span>
-                  <a class="read-more" href={postHref}>{ui.labels.readNote} →</a>
+            <a class="post-row" href={postHref} data-category={post.data.category}>
+              <time class="post-date" datetime={post.data.date.toISOString()}>
+                {formatDate(post.data.date, locale)}
+              </time>
+              <div class="post-main">
+                <div class="post-title-line">
+                  <h3>{post.data.title}</h3>
+                  <span class="post-tag">{ui.labels.categories[post.data.category]}</span>
                 </div>
+                <p class="post-excerpt">{post.data.abstract}</p>
               </div>
-            </article>
+              <span class="post-arrow" aria-hidden="true">→</span>
+            </a>
           );
         })}
       </div>

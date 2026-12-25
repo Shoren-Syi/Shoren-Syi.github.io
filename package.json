@@ -4,8 +4,9 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
+    "sync": "node scripts/sync-github.mjs",
     "dev": "astro dev",
-    "build": "astro build",
+    "build": "node scripts/sync-github.mjs && astro build",
     "preview": "astro preview",
     "check": "astro check"
   },

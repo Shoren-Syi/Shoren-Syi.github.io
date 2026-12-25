@@ -1,0 +1,115 @@
+{
+  "syncedAt": "2026-12-25T05:14:11.221Z",
+  "profile": {
+    "login": "Shoren-Syi",
+    "name": "Shoren",
+    "bio": "so...",
+    "location": "",
+    "avatar_url": "https://avatars.githubusercontent.com/u/317139876?v=4",
+    "html_url": "https://github.com/Shoren-Syi",
+    "public_repos": 6
+  },
+  "repos": [
+    {
+      "name": "dsh-plugin-xujie-memory",
+      "description": "DeepSeek Harness 长期记忆插件：自动记录对话中的事实、偏好与重要信息，并在后续对话中注入相关记忆。包含 Python 内核和 Windows x64 运行时。",
+      "html_url": "https://github.com/Shoren-Syi/dsh-plugin-xujie-memory",
+      "homepage": "https://xujie-memory.fast-petal-8356.chatgpt.site",
+      "language": "JavaScript",
+      "topics": [
+        "ai-agent",
+        "deepseek",
+        "deepseek-harness",
+        "dsh-plugin",
+        "fts5",
+        "hippo-proxy",
+        "knowledge-graph",
+        "llm-memory",
+        "long-term-memory",
+        "sqlite"
+      ],
+      "stargazers_count": 1,
+      "forks_count": 0,
+      "pushed_at": "2026-12-24T05:29:12Z",
+      "license": "MIT"
+    },
+    {
+      "name": "xhs-tests",
+      "description": "",
+      "html_url": "https://github.com/Shoren-Syi/xhs-tests",
+      "homepage": "",
+      "language": "HTML",
+      "topics": [],
+      "stargazers_count": 1,
+      "forks_count": 0,
+      "pushed_at": "2026-12-20T01:19:21Z",
+      "license": ""
+    },
+    {
+      "name": "omniforge-studio",
+      "description": "AI-driven 2D/3D editing and rendering with MCP, a Windows desktop app, and a Linux headless runtime.",
+      "html_url": "https://github.com/Shoren-Syi/omniforge-studio",
+      "homepage": "",
+      "language": "",
+      "topics": [
+        "3d-rendering",
+        "ai-agent",
+        "creative-suite",
+        "ffmpeg",
+        "headless",
+        "mcp",
+        "model-context-protocol",
+        "threejs",
+        "video-editing",
+        "webgl2"
+      ],
+      "stargazers_count": 1,
+      "forks_count": 0,
+      "pushed_at": "2026-12-18T03:04:08Z",
+      "license": ""
+    },
+    {
+      "name": "hippo-proxy",
+      "description": "Zero-Vector-DB SQLite Memory Proxy, Native MCP Server & Bilingual 3D Visual Graph for any LLM (OpenAI / DeepSeek / Ollama / Claude Code / Cursor)",
+      "html_url": "https://github.com/Shoren-Syi/hippo-proxy",
+      "homepage": "https://pypi.org/project/hippo-proxy/",
+      "language": "Python",
+      "topics": [
+        "ai-agent",
+        "claude-code",
+        "cursor",
+        "deepseek",
+        "ebbinghaus",
+        "fts5",
+        "knowledge-graph",
+        "kv-cache",
+        "llm",
+        "long-term-memory",
+        "mcp",
+        "memory",
+        "model-context-protocol",
+        "ollama",
+        "openai-proxy",
+        "sillytavern",
+        "sqlite",
+        "zero-vector-db"
+      ],
+      "stargazers_count": 1,
+      "forks_count": 0,
+      "pushed_at": "2026-12-18T03:04:03Z",
+      "license": "MIT"
+    },
+    {
+      "name": "canghelm",
+      "description": "A lightweight security design approach exploring module isolation, independent defense, limited AI agent permissions, and administrator control for small teams and individual developers. For reference only.",
+      "html_url": "https://github.com/Shoren-Syi/canghelm",
+      "homepage": "",
+      "language": "",
+      "topics": [],
+      "stargazers_count": 1,
+      "forks_count": 0,
+      "pushed_at": "2026-12-18T01:32:20Z",
+      "license": "MIT"
+    }
+  ]
+}

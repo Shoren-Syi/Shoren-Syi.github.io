@@ -42,12 +42,12 @@ const rssHref = locale === 'zh' ? '/rss.xml' : '/en/rss.xml';
     <meta property="og:description" content={pageDesc} />
     <meta property="og:url" content={canonicalUrl} />
     <meta property="og:site_name" content={SITE.author} />
-    <meta property="og:image" content={new URL(SITE.avatar, SITE.url).href} />
+    <meta property="og:image" content={SITE.avatar.startsWith('http') ? SITE.avatar : new URL(SITE.avatar, SITE.url).href} />
     <meta name="twitter:card" content="summary" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Noto+Serif+SC:wght@400;500;600&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;600&display=swap"
       rel="stylesheet"
     />
     <script is:inline>
@@ -67,13 +67,20 @@ const rssHref = locale === 'zh' ? '/rss.xml' : '/en/rss.xml';
     <header class="site-header">
       <div class="container header-inner">
         <a class="brand" href={homeHref}>
+          <img
+            class="brand-avatar"
+            src={SITE.avatar}
+            alt=""
+            width="26"
+            height="26"
+            onerror={`this.onerror=null;this.src='${SITE.avatarFallback}'`}
+          />
           <span>{SITE.author}</span>
-          <span class="brand-handle">@{SITE.handle}</span>
         </a>
         <div class="header-right">
           <nav class="site-nav" aria-label="Primary navigation">
-            <a href={`${homeHref}#research`} class="hide-mobile">{ui.nav.research}</a>
             <a href={`${homeHref}#projects`}>{ui.nav.projects}</a>
+            <a href={`${homeHref}#research`} class="hide-mobile">{ui.nav.research}</a>
             <a href={archiveHref} class={currentNav === 'archive' || currentNav === 'post' ? 'active' : ''}>
               {ui.nav.writing}
             </a>
@@ -114,7 +121,7 @@ const rssHref = locale === 'zh' ? '/rss.xml' : '/en/rss.xml';
 
     <footer class="site-footer">
       <div class="container footer-inner">
-        <div>© {new Date().getUTCFullYear()} {SITE.author} · {ui.labels.footerNote}</div>
+        <div>© {new Date().getUTCFullYear()} {ui.labels.footerNote}</div>
         <div class="footer-links">
           <a href={`mailto:${SITE.email}`}>{SITE.email}</a>
           <a href={SITE.githubUrl} target="_blank" rel="noopener noreferrer">GitHub</a>
@@ -145,7 +152,7 @@ const rssHref = locale === 'zh' ? '/rss.xml' : '/en/rss.xml';
           toast.textContent = msg;
           toast.classList.add('show');
           clearTimeout(timer);
-          timer = setTimeout(() => toast.classList.remove('show'), 1900);
+          timer = setTimeout(() => toast.classList.remove('show'), 1800);
         }
 
         document.querySelectorAll('[data-copy]').forEach((el) => {
